@@ -6,8 +6,8 @@ This script tests the 3 queries that failed with garbage text and
 shows where the patterns appear in the responses.
 """
 
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -66,7 +66,7 @@ def main():
                 print(find_pattern_context(response, pattern))
 
         if not found_any:
-            print(f"    ✅ No garbage found - pattern may have been fixed!")
+            print("    ✅ No garbage found - pattern may have been fixed!")
 
         print(f"\n    Response length: {len(response)} chars")
         print(f"    Products: {len(result.selected_products)}")

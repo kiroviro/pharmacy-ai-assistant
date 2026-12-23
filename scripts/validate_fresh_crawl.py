@@ -48,7 +48,7 @@ def main():
     fresh_crawl_path = "/Users/kiril/IdeaProjects/pharmacy-to-shopify/data/benu.bg/raw/products.csv"
 
     products = []
-    with open(fresh_crawl_path, "r", encoding="utf-8") as f:
+    with open(fresh_crawl_path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             products.append(row)
@@ -79,10 +79,8 @@ def main():
 
         try:
             crawl_price = float(product.get("Price", 0) or 0)
-            crawl_eur = float(product.get("Price EUR", 0) or 0)
-        except:
+        except (TypeError, ValueError):
             crawl_price = 0
-            crawl_eur = 0
 
         live_eur, live_bgn, error = fetch_benu_price(handle, session)
 

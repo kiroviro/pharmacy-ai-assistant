@@ -8,9 +8,8 @@ import failures and production degradation.
 
 import csv
 import sys
-from pathlib import Path
-from collections import defaultdict
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass
@@ -66,7 +65,7 @@ def check_file_quality(csv_path: Path) -> QualityMetrics:
     """Check quality of a single CSV file."""
     metrics = QualityMetrics()
 
-    with open(csv_path, "r", encoding="utf-8") as f:
+    with open(csv_path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
 
         for row in reader:
@@ -134,12 +133,12 @@ def print_report(metrics: QualityMetrics, file_name: str):
     if metrics.missing_title > 0:
         print(f"  ✗ FAIL  Missing titles:       {metrics.missing_title}")
     else:
-        print(f"  ✓ PASS  All products have titles")
+        print("  ✓ PASS  All products have titles")
 
     if metrics.missing_price > 0:
         print(f"  ✗ FAIL  Missing prices:       {metrics.missing_price}")
     else:
-        print(f"  ✓ PASS  All products have prices")
+        print("  ✓ PASS  All products have prices")
 
     if metrics.invalid_price > 0:
         print(f"  ✗ FAIL  Invalid prices:       {metrics.invalid_price}")
@@ -166,7 +165,7 @@ def print_report(metrics: QualityMetrics, file_name: str):
     if metrics.missing_image > 0:
         print(f"  ✗ FAIL  Missing images:       {metrics.missing_image}")
     else:
-        print(f"  ✓ PASS  All products have images")
+        print("  ✓ PASS  All products have images")
 
     if metrics.placeholder_image > 0:
         print(f"  ⚠️  WARNING  Placeholder images: {metrics.placeholder_image}")

@@ -13,7 +13,6 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
-from typing import Optional
 
 import mlx.core as mx
 from fastapi import FastAPI, HTTPException, Request
@@ -137,9 +136,9 @@ class Message(BaseModel):
 class ChatCompletionRequest(BaseModel):
     model: str = "viapharma-assistant"
     messages: list[Message]
-    temperature: Optional[float] = 0.7
-    max_tokens: Optional[int] = 2048
-    stream: Optional[bool] = False
+    temperature: float | None = 0.7
+    max_tokens: int | None = 2048
+    stream: bool | None = False
 
 
 class Choice(BaseModel):
@@ -245,8 +244,8 @@ async def lifespan(app: FastAPI):
     gc.collect()
     try:
         mx.metal.clear_cache()
-    except Exception:
-        pass
+    except Exception as e:
+        logger.debug(f"MLX cache cleanup failed: {e}")
 
 
 def _warmup_models():
@@ -356,8 +355,8 @@ async def memory_cleanup_middleware(request: Request, call_next):
             try:
                 gc.collect()
                 mx.metal.clear_cache()
-            except Exception:
-                pass
+            except Exception as e:
+                logger.debug(f"MLX cache cleanup failed: {e}")
             _last_gc_time = now
 
     return response
@@ -396,7 +395,7 @@ async def readiness():
     except HTTPException:
         raise
     except Exception:
-        raise HTTPException(status_code=503, detail="Product store empty or not initialized")
+        raise HTTPException(status_code=503, detail="Product store empty or not initialized") from None
 
     return {"status": "ready", "models": {"medgemma": medgemma_ready}, "products_count": products_count}
 
@@ -607,8 +606,8 @@ def _get_cache_stats(pipeline) -> dict:
                     "bg_to_en": dict(bg_to_en) if isinstance(bg_to_en, dict) else None,
                     "en_to_bg": dict(en_to_bg) if isinstance(en_to_bg, dict) else None,
                 }
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"Translator cache stats unavailable: {e}")
 
     # Medical model (MedGemma) cache stats
     if pipeline._medical_model is not None and hasattr(pipeline._medical_model, "get_cache_stats"):
@@ -617,8 +616,8 @@ def _get_cache_stats(pipeline) -> dict:
             # Verify it's a real dict (not a Mock)
             if isinstance(stats, dict):
                 result["medical_reasoning"] = stats
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"Medical model cache stats unavailable: {e}")
 
     # Unified processor cache stats
     if (
@@ -631,8 +630,8 @@ def _get_cache_stats(pipeline) -> dict:
             # Verify it's a real dict (not a Mock)
             if isinstance(stats, dict):
                 result["unified_processor"] = stats
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"Unified processor cache stats unavailable: {e}")
 
     return result if result else None
 
@@ -713,8 +712,8 @@ async def prometheus_metrics():
                     "",
                 ]
             )
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"Medical model cache stats unavailable: {e}")
 
     # Uptime
     lines.extend(
@@ -810,16 +809,18 @@ async def _process_with_timeout(user_message: str):
         return await asyncio.wait_for(
             loop.run_in_executor(executor, _process_message, user_message), timeout=settings.request_timeout_seconds
         )
-    except asyncio.TimeoutError:
+    except TimeoutError:
         logger.error("Request timed out")
         metrics_store["requests_total"] += 1
         metrics_store["requests_failed"] += 1
-        raise HTTPException(status_code=504, detail="Заявката отне твърде дълго. Моля, опитайте отново.")
+        raise HTTPException(status_code=504, detail="Заявката отне твърде дълго. Моля, опитайте отново.") from None
     except Exception as e:
         logger.error(f"Pipeline error: {e}", exc_info=True)
         metrics_store["requests_total"] += 1
         metrics_store["requests_failed"] += 1
-        raise HTTPException(status_code=500, detail="Вътрешна грешка при обработка. Проверете логовете на сървъра.")
+        raise HTTPException(
+            status_code=500, detail="Вътрешна грешка при обработка. Проверете логовете на сървъра."
+        ) from e
 
 
 def _update_metrics(result) -> None:
@@ -893,7 +894,7 @@ async def _stream_response(user_message: str, model: str):
             result = await asyncio.wait_for(
                 loop.run_in_executor(executor, _process_message, user_message), timeout=settings.request_timeout_seconds
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             yield f"data: {json.dumps({'error': {'message': 'Заявката отне твърде дълго', 'type': 'timeout_error'}}, ensure_ascii=False)}\n\n"
             yield "data: [DONE]\n\n"
             return

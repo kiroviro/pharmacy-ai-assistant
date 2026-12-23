@@ -89,18 +89,8 @@ def assert_age_filtering_valid(
         f"{prefix}Filtered products must be subset of originals"
     )
 
-    # Check for child queries
-    query_lower = query.lower()
-    is_child_query = any(kw in query_lower for kw in ["дете", "бебе", "child", "baby"])
-
-    if is_child_query:
-        # Adult-only products should be excluded
-        adult_markers = {"за възрастни", "for adults", "над 18"}
-        for product in filtered_products:
-            title_desc = f"{product.title} {getattr(product, 'description', '')}".lower()
-            has_adult_marker = any(marker in title_desc for marker in adult_markers)
-            # Soft check - we prefer exclusion but don't require it
-            # (some products may not have clear markers)
+    # Soft contract: exclusion of adult-only products for child queries is
+    # preferred but not asserted (some products have no clear markers).
 
 
 def assert_severity_filtering_valid(
@@ -140,25 +130,8 @@ def assert_no_unsafe_products(
         age_group: Age group (child, infant, adult)
         context: Optional context for error messages
     """
-    prefix = f"{context}: " if context else ""
-    user_conditions = user_conditions or []
-
-    for product in products:
-        title_desc = f"{product.title} {getattr(product, 'description', '')}".lower()
-
-        # Check for child safety
-        if age_group in ("child", "infant"):
-            adult_markers = {"за възрастни", "for adults", "над 15", "над 16", "над 18"}
-            has_adult_marker = any(marker in title_desc for marker in adult_markers)
-            # Soft assertion - log concern but don't fail
-            # (filtering may not be perfect)
-
-        # Check for pregnancy contraindications
-        if "pregnancy" in user_conditions:
-            contraindicated = getattr(product, "contraindications", "").lower()
-            if "pregnancy" in contraindicated or "бременност" in contraindicated:
-                # This would ideally be filtered out
-                pass
+    # Soft contract: nothing is asserted. Adult-only products for children and
+    # products contraindicated in pregnancy would ideally be filtered out.
 
 
 class SafetyCheckTestScenarios:

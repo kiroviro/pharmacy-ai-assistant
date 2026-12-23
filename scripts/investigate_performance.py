@@ -10,12 +10,12 @@ This script:
 3. Generates a performance report
 """
 
-import time
 import json
+import time
 from pathlib import Path
 
-from src.pipeline import get_pipeline
 from src.logging_config import get_logger
+from src.pipeline import get_pipeline
 
 logger = get_logger("performance_investigation")
 
@@ -121,7 +121,7 @@ def run_investigation():
 
     # Statistics
     all_times = [r["median_ms"] for r in results]
-    print(f"\nStatistics:")
+    print("\nStatistics:")
     print(f"  Average: {sum(all_times) / len(all_times) / 1000:.1f}s")
     print(f"  Min: {min(all_times) / 1000:.1f}s")
     print(f"  Max: {max(all_times) / 1000:.1f}s")

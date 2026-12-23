@@ -75,7 +75,7 @@ def trace_query(query: str):
                 # Check if this product contains garbage
                 title_lower = title.lower()
                 if any(g in title_lower for g in garbage_patterns):
-                    print(f"     ⚠️  GARBAGE IN TITLE")
+                    print("     ⚠️  GARBAGE IN TITLE")
             else:
                 print(f"  {i}. {prod.title if hasattr(prod, 'title') else str(prod)[:100]}")
 

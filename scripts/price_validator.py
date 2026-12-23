@@ -18,7 +18,6 @@ Usage:
 
 import argparse
 import csv
-import json
 import random
 import re
 import sys
@@ -26,7 +25,6 @@ import time
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import quote
 
 import requests
 
@@ -102,7 +100,7 @@ def fetch_benu_price(url_handle: str, session: requests.Session) -> tuple[float 
 def load_products(csv_path: str) -> list[dict]:
     """Load products from CSV file."""
     products = []
-    with open(csv_path, "r", encoding="utf-8") as f:
+    with open(csv_path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             products.append(row)

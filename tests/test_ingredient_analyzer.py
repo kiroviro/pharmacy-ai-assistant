@@ -6,9 +6,8 @@ Tests ingredient extraction, treatment recommendations, and section building.
 
 import pytest
 
-from src.pipeline.ingredient_analyzer import IngredientAnalyzer
 from src.common.models import Product
-
+from src.pipeline.ingredient_analyzer import IngredientAnalyzer
 
 # =============================================================================
 # Test Fixtures

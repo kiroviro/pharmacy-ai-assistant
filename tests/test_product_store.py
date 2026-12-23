@@ -5,14 +5,15 @@ Goal: Increase coverage from 18% to 75%+
 """
 
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import pytest
-from unittest.mock import patch, MagicMock
+
 from src.product_store import (
-    ProductStore,
-    _is_homeopathic_product,
     MIN_SIMILARITY_THRESHOLD,
     TREATMENT_CATEGORY_MAP,
+    ProductStore,
+    _is_homeopathic_product,
 )
 
 SAMPLE_CSV = Path(__file__).parent / "fixtures" / "sample_products.csv"

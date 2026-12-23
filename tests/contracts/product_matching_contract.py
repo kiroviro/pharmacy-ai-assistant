@@ -7,8 +7,8 @@ Tests using this contract will survive refactoring as long as the behavior contr
 
 from typing import Protocol
 
-from src.medical_model import MedicalReasoning
 from src.common.models import Product
+from src.medical_model import MedicalReasoning
 
 
 class ProductMatchingContract(Protocol):
@@ -115,28 +115,8 @@ def assert_products_relevant(
         keywords: Optional keywords that should appear in titles
         context: Optional context for error messages
     """
-    prefix = f"{context}: " if context else ""
-
-    if not products:
-        return  # Empty list is acceptable
-
-    # Check if products match treatment type (if specified)
-    if treatment_type:
-        # At least one product should be relevant to treatment type
-        # This is a soft check - we don't require exact matching
-        pass
-
-    # Check if products contain keywords (if specified)
-    if keywords:
-        for keyword in keywords:
-            keyword_lower = keyword.lower()
-            found = any(
-                keyword_lower in (product.title or "").lower()
-                or keyword_lower in (getattr(product, "description", "") or "").lower()
-                for product in products
-            )
-            # Soft assertion - log warning but don't fail
-            # This allows for semantic matching where exact keywords may not appear
+    # Soft contract: treatment type and keywords are not asserted, because
+    # semantic matching may return relevant products without the exact words.
 
 
 class ProductMatchingTestScenarios:

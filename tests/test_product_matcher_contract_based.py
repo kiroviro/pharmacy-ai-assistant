@@ -14,10 +14,9 @@ from tests.contracts import (
     simple_medical_reasoning,
 )
 from tests.contracts.product_matching_contract import (
-    assert_product_list_valid,
     ProductMatchingTestScenarios,
+    assert_product_list_valid,
 )
-
 
 # =========================================================================
 # Mock Classes (same as before - mocks are OK)

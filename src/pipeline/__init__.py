@@ -22,6 +22,7 @@ to prevent circular imports. Import from src.common instead:
 # Re-export constants for backward compatibility
 # NOTE: Pipeline and get_pipeline are NOT imported here to avoid circular imports.
 # Import directly from orchestrator: from src.pipeline.orchestrator import Pipeline
+from src.common.models import PipelineResult, Product
 from src.pipeline.constants import (
     CATALOG_CATEGORIES,
     CATALOG_PATTERNS_BG,
@@ -32,7 +33,6 @@ from src.pipeline.constants import (
     SAFETY_KEYWORDS,
     USER_CONDITION_PATTERNS,
 )
-from src.common.models import PipelineResult, Product
 
 __all__ = [
     # Models (import from src.common preferred)

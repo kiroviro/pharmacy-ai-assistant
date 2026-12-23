@@ -10,8 +10,8 @@ Handles:
 
 import csv
 import sys
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
 
 def fix_csv_file(input_path: Path, output_path: Path):
@@ -20,7 +20,7 @@ def fix_csv_file(input_path: Path, output_path: Path):
     fixed_skus = 0
     sku_counter = defaultdict(int)
 
-    with open(input_path, "r", encoding="utf-8") as infile:
+    with open(input_path, encoding="utf-8") as infile:
         reader = csv.DictReader(infile)
         fieldnames = reader.fieldnames
 

@@ -22,12 +22,12 @@ Usage:
 from tests.contracts.test_builders import (
     MedicalReasoningBuilder,
     ProductBuilder,
-    simple_medical_reasoning,
-    complex_medical_reasoning,
-    simple_product,
-    child_product,
     adult_product,
+    child_product,
+    complex_medical_reasoning,
     product_list,
+    simple_medical_reasoning,
+    simple_product,
 )
 
 __all__ = [

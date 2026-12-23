@@ -6,7 +6,8 @@ multilingual embeddings. Includes async wrappers for non-blocking operations.
 """
 
 import asyncio
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeoutError
 from pathlib import Path
 
 import chromadb
@@ -534,7 +535,7 @@ class ProductStore:
 
         except FuturesTimeoutError:
             logger.warning(
-                f"Vector search timeout, using keyword fallback",
+                "Vector search timeout, using keyword fallback",
                 extra={"query_preview": query[:50], "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS},
             )
             return self._keyword_search_fallback(

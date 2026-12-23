@@ -10,17 +10,16 @@ import pytest
 from src.pipeline.safety_validator import SafetyValidator
 from tests.contracts import (
     ProductBuilder,
-    simple_product,
-    child_product,
     adult_product,
+    child_product,
+    simple_product,
 )
 from tests.contracts.safety_check_contract import (
-    assert_age_filtering_valid,
-    assert_severity_filtering_valid,
-    assert_no_unsafe_products,
     SafetyCheckTestScenarios,
+    assert_age_filtering_valid,
+    assert_no_unsafe_products,
+    assert_severity_filtering_valid,
 )
-
 
 # =========================================================================
 # Test Fixtures Using Builders
@@ -178,8 +177,6 @@ class TestFilterByAgeAppropriatenessContract:
 
         # Verify scenario expectations
         titles = [p.title for p in filtered]
-        # Adult products should be excluded (or at least not prioritized)
-        adult_count = sum(1 for t in titles if "Adult" in t)
         child_count = sum(1 for t in titles if "Child" in t)
         assert child_count > 0, "Child products should be included"
 

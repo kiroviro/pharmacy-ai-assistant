@@ -8,18 +8,15 @@ Pipeline follows the Perplexity two-stage retrieval pattern:
 
 import time
 
-from src.config import get_settings
-from src.logging_config import get_logger
-from src.medical_model import MedicalReasoning, get_medical_model
 from src.common.contraindications import (
     filter_by_contraindications,
-)
-from src.pipeline.constants import (
-    USER_CONDITION_PATTERNS,
 )
 
 # Import from pipeline submodules
 from src.common.models import PipelineResult, Product
+from src.config import get_settings
+from src.logging_config import get_logger
+from src.medical_model import MedicalReasoning, get_medical_model
 from src.pipeline.ingredient_analyzer import IngredientAnalyzer
 from src.pipeline.product_ingredients import (
     INGREDIENT_BG_NAMES,
@@ -38,7 +35,6 @@ from src.pipeline.response_validator import get_text_validator
 from src.pipeline.safety_validator import SafetyValidator
 from src.product_store import get_product_store
 from src.safety import get_safety_layer
-
 from src.translator import get_translator
 from src.unified_processor import UnifiedProcessorResult, get_unified_processor
 

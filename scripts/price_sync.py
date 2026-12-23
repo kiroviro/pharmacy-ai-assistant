@@ -21,7 +21,6 @@ Usage:
 
 import argparse
 import csv
-import json
 import re
 import sys
 import time
@@ -97,15 +96,15 @@ def fetch_benu_price(url_handle: str, session: requests.Session) -> tuple[float 
 
     except requests.Timeout:
         return None, "timeout"
-    except requests.RequestException as e:
-        return None, f"request_error"
-    except Exception as e:
-        return None, f"error"
+    except requests.RequestException:
+        return None, "request_error"
+    except Exception:
+        return None, "error"
 
 
 def load_products_csv(csv_path: str) -> tuple[list[dict], list[str]]:
     """Load products from CSV, returning rows and fieldnames."""
-    with open(csv_path, "r", encoding="utf-8") as f:
+    with open(csv_path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         fieldnames = reader.fieldnames or []
         products = list(reader)
@@ -299,7 +298,7 @@ def main():
     if args.mismatches:
         # Load mismatches from previous validation
         print(f"Loading mismatches from {args.mismatches}...")
-        with open(args.mismatches, "r", encoding="utf-8") as f:
+        with open(args.mismatches, encoding="utf-8") as f:
             reader = csv.DictReader(f)
             mismatch_handles = {row["url_handle"] for row in reader if row.get("status") == "mismatch"}
         products = [p for p in products if p.get("url_handle") in mismatch_handles]
