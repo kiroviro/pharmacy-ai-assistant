@@ -477,8 +477,8 @@ class SafetyLayer:
             logger.info("Hard-coded safety detected EMERGENCY", extra={"matched": keyword_result.matched_symptoms})
             return keyword_result
 
-        # If hard-coded found urgent, return immediately
-        if keyword_result.severity == "urgent":
+        # If hard-coded found urgent, return it unless the LLM found the more severe emergency
+        if keyword_result.severity == "urgent" and llm_safety_level != "emergency":
             logger.info("Hard-coded safety detected URGENT", extra={"matched": keyword_result.matched_symptoms})
             return keyword_result
 

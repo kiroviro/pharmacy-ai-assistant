@@ -659,6 +659,12 @@ class TestLLMHybridSafety:
         )
         assert not result.is_red_flag
 
+    def test_more_severe_finding_wins(self, safety_layer):
+        """Urgent by the hard-coded list, emergency by the model: 112, not "see a doctor in 24-48 hours"."""
+        result = safety_layer.check_safety_with_llm_result("имам кръв в урината", "emergency", ["heavy bleeding"])
+
+        assert (result.severity, "112" in result.message) == ("emergency", True)
+
 
 class TestGlobalSafetyLayer:
     """Tests for global safety layer instance."""
