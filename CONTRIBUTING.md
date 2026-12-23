@@ -45,13 +45,8 @@ pharmacy-ai-assistant/
 │   │   ├── response_builder.py      # Response formatting
 │   │   ├── response_validator.py    # Garbage text filtering
 │   │   ├── query_router.py          # Query routing
-│   │   ├── product_ingredients.py   # Ingredient parsing
-│   │   ├── conditions.py            # Condition extraction
-│   │   └── models.py                # Product, PipelineResult
-│   ├── services/                    # Service layer
-│   │   ├── medical_reasoning_service.py
-│   │   ├── product_recommendation_service.py
-│   │   └── safety_check_service.py
+│   │   └── product_ingredients.py   # Ingredient parsing
+│   ├── common/                      # Product, PipelineResult, contraindications
 │   ├── unified_processor.py         # LLM-driven processor
 │   ├── medical_model.py             # MedGemma MLX wrapper
 │   ├── translator.py                # EN→BG translation (MarianMT)
@@ -61,7 +56,7 @@ pharmacy-ai-assistant/
 │   └── prompts/
 │       └── unified_prompt.py        # LLM prompt templates
 ├── tests/
-│   ├── e2e/                         # E2E quality tests (5 files)
+│   ├── fixtures/                    # Synthetic product catalogue for tests
 │   ├── contracts/                   # Test contracts & builders
 │   └── test_*.py                    # Unit & integration tests
 ├── data/                            # Product data, ChromaDB
@@ -110,27 +105,8 @@ pytest tests/ --cov=src --cov-report=term-missing
 pytest tests/ -v -m "not slow"
 ```
 
-#### End-to-End (E2E) Quality Tests
-
-```bash
-# Run all E2E tests
-pytest tests/e2e/ -v
-
-# Run by category
-pytest tests/e2e/test_symptom_queries.py -v
-pytest tests/e2e/test_medication_queries.py -v
-pytest tests/e2e/test_safety_queries.py -v
-pytest tests/e2e/test_catalog_queries.py -v
-pytest tests/e2e/test_edge_cases.py -v
-```
-
-**What E2E Tests Check**:
-- **Garbage text detection**: Ensures no irrelevant text in responses
-- **Template compliance**: Validates response structure (ingredients, safety warnings, etc.)
-- **Language quality**: Confirms responses are >95% Bulgarian
-- **Product relevance**: Verifies recommended products match symptoms
-- **Safety validation**: Tests emergency detection and triage
-- **Performance**: Tracks response times (target <10s)
+The suite needs no model weights, no catalogue and no network. `tests/test_e2e_regression.py` drives
+the real pipeline and is skipped unless the weights and a catalogue are on disk.
 
 ### Writing Tests
 
@@ -208,7 +184,8 @@ This is a medical-adjacent application. Please:
 
 - `src/safety.py` — Hard-coded emergency keyword detection
 - `src/pipeline/safety_validator.py` — Age/severity filtering
-- `src/services/safety_check_service.py` — Safety check service
+- `src/pipeline/response_validator.py` — Filter for doses and prescription medicines in model-written text
+- `tests/test_safety_regressions.py` — Every known bypass; a safety change must keep it green
 
 ## Translation Dictionary
 

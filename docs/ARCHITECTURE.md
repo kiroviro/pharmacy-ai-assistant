@@ -179,8 +179,6 @@ pharmacy-ai-assistant/
 │   ├── safety.py                        # Hard-coded safety layer
 │   ├── product_store.py                 # ChromaDB vector search
 │   ├── data_loader.py                   # CSV → ChromaDB loader
-│   ├── safety_embeddings.py             # Safety embedding search
-│   ├── medical_terms_validator.py       # Medical term validation
 │   │
 │   ├── pipeline/                        # Pipeline module (modular)
 │   │   ├── orchestrator.py              # Main pipeline (~1,210 LOC)
@@ -191,15 +189,8 @@ pharmacy-ai-assistant/
 │   │   ├── response_validator.py        # Garbage filtering (745 LOC)
 │   │   ├── query_router.py              # Query routing logic
 │   │   ├── product_ingredients.py       # Ingredient parsing
-│   │   ├── conditions.py                # User condition extraction
-│   │   ├── models.py                    # Data models (Product, PipelineResult)
 │   │   ├── constants.py                 # Keywords, symptom mappings
 │   │   └── symptom_mappings.py          # Symptom→product mappings
-│   │
-│   ├── services/                        # Service layer
-│   │   ├── medical_reasoning_service.py # Medical reasoning (97 LOC)
-│   │   ├── product_recommendation_service.py # Product matching (86 LOC)
-│   │   └── safety_check_service.py      # Safety checks (70 LOC)
 │   │
 │   ├── common/
 │   │   ├── models.py                    # Shared data models
@@ -215,24 +206,16 @@ pharmacy-ai-assistant/
 │   ├── test_ingredient_analyzer.py      # Ingredient tests (34 tests)
 │   ├── test_api.py                      # API integration tests
 │   ├── test_*.py                        # ~30 test files total
-│   ├── e2e/                             # E2E quality tests
-│   │   ├── test_symptom_queries.py
-│   │   ├── test_medication_queries.py
-│   │   ├── test_safety_queries.py
-│   │   ├── test_catalog_queries.py
-│   │   └── test_edge_cases.py
+│   ├── test_safety_regressions.py       # Safety bypasses from review + shopping questions
+│   ├── fixtures/                        # Synthetic product catalogue for tests
 │   └── contracts/                       # Test contracts & builders
 │
 ├── data/
-│   ├── products_processed.csv           # Product catalogue (~9,600 products)
-│   └── chromadb/                        # Vector database
+│   ├── README.md                        # Catalogue format (the catalogue itself is not shipped)
+│   └── chromadb/                        # Vector database (git-ignored)
 │
 ├── models/
 │   └── medgemma-4b-it-bf16/             # MedGemma model (git-ignored)
-│
-├── .github/workflows/
-│   ├── ci.yml                           # Tests, ruff linting, bandit, pip-audit
-│   └── price-sync.yml                   # Daily price sync from benu.bg
 │
 ├── docs/
 │   ├── ARCHITECTURE.md                  # This file
@@ -243,7 +226,8 @@ pharmacy-ai-assistant/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── pyproject.toml
-└── requirements.txt
+├── requirements.in                      # Direct dependencies
+└── requirements.txt                     # Pinned set compiled from requirements.in
 ```
 
 ## API Endpoints
@@ -256,7 +240,8 @@ The API server (`api_server.py`) provides OpenAI-compatible endpoints plus custo
 | `/health/live` | GET | Kubernetes liveness probe |
 | `/health/ready` | GET | Kubernetes readiness probe |
 | `/hints` | GET | Bulgarian UI hints and welcome message |
-| `/metrics` | GET | Application metrics (request counts, latencies, cache stats) |
+| `/metrics`, `/metrics/prometheus` | GET | Application metrics; admin key required |
+| `/cache/clear`, `/admin/reload` | POST | Clear caches, rebuild the product index; admin key required |
 | `/v1/models` | GET | List available models (OpenAI-compatible) |
 | `/v1/chat/completions` | POST | Chat endpoint (OpenAI-compatible) |
 | `/docs` | GET | Swagger UI |
@@ -389,6 +374,4 @@ pytest tests/ -v
 # Run with coverage
 pytest tests/ --cov=src --cov-report=term-missing
 
-# Run E2E quality tests
-pytest tests/e2e/ -v
 ```

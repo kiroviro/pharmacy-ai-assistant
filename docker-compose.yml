@@ -9,10 +9,9 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Mount product data (required)
-      - ./output:/app/output:ro
-      # Mount ChromaDB for persistence
-      - ./data/chromadb:/app/data/chromadb
+      # Your product catalogue CSV (VIAPHARMA_PRODUCT_CSV_PATH, default data/products_processed.csv;
+      # not shipped with the repository) and the ChromaDB index built from it
+      - ./data:/app/data
       # Mount models directory (optional - for MedGemma)
       - ./models:/app/models:ro
       # Mount logs for debugging
