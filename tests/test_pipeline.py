@@ -664,3 +664,18 @@ class TestPipelineResultWithContraindications:
 
         assert result.user_conditions == []
         assert result.contraindicated_products == []
+
+
+@pytest.mark.parametrize(
+    ("query", "section", "product_title"),
+    [
+        ("Имате ли витамини?", "## 🛒 Подходящи продукти", "Примерол 500 мг"),
+        ("Кое е по-силно - ибупрофен или парацетамол?", "## 💊 Сравнение на лекарства", "Пробофен 200 мг"),
+    ],
+)
+def test_template_answers_keep_their_products(make_pipeline, sample_search_results, query, section, product_title):
+    """Answers built from fixed templates and catalogue data must not be cut by the garbage filter."""
+    response = make_pipeline(products=sample_search_results).process(query).response
+
+    assert section in response
+    assert product_title in response

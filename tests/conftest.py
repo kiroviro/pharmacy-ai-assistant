@@ -68,6 +68,56 @@ def processor_cache():
     return ProcessorCache(max_size=100)
 
 
+SAMPLE_CSV = Path(__file__).parent / "fixtures" / "sample_products.csv"
+
+
+@pytest.fixture
+def sample_search_results():
+    """The synthetic catalogue in the shape the product store returns from a search."""
+    from src.data_loader import load_products
+
+    return [{"id": product.sku, "score": 0.9, **product.to_dict()} for product in load_products(str(SAMPLE_CSV))]
+
+
+@pytest.fixture
+def make_pipeline():
+    """
+    Build a Pipeline with the real SafetyLayer and test doubles for everything
+    that needs model weights, a vector index or the network.
+
+    The doubles are reachable as pipeline.product_store and pipeline.unified_processor.
+    """
+    from src.pipeline.orchestrator import Pipeline
+
+    def build(model_result=None, products=()):
+        store = MagicMock()
+        store.collection.count.return_value = len(products)
+        for search in (store.search, store.hybrid_search, store.search_by_category):
+            search.return_value = list(products)
+
+        unified_processor = MagicMock()
+        unified_processor.process.return_value = model_result
+
+        translator = MagicMock()
+        translator.translate_to_bulgarian.side_effect = lambda text: text
+        translator.translate_symptom.side_effect = lambda text: text
+
+        medical_model = MagicMock()
+        medical_model.refine_product_selection.side_effect = (
+            lambda user_query, medical_reasoning, candidate_products, max_products: candidate_products[:max_products]
+        )
+
+        return Pipeline(
+            safety_layer=SafetyLayer(),
+            product_store=store,
+            medical_model=medical_model,
+            translator=translator,
+            unified_processor=unified_processor,
+        )
+
+    return build
+
+
 # =============================================================================
 # Test Data: Emergency Symptoms (Must detect 100%)
 # =============================================================================

@@ -187,15 +187,9 @@ class Pipeline:
             products_by_drug[drug] = filtered[:3]  # Max 3 per drug
             all_products.extend(filtered[:3])
 
-        # Format the comparison response
+        # Format the comparison response. It is a fixed template plus catalogue data, so the
+        # sentence-level garbage filter (meant for model output) is not applied: it cut the products out.
         response = self.response_builder.format_comparison_response(drug_names, products_by_drug)
-
-        # Validate response for garbage text
-        if self.text_validator.contains_garbage(response):
-            cleaned_response = self.text_validator.filter_garbage_sentences(response)
-            if cleaned_response:
-                logger.info("Comparison response cleaned")
-                response = cleaned_response
 
         duration_ms = (time.perf_counter() - start_time) * 1000
         logger.info(
@@ -239,15 +233,9 @@ class Pipeline:
         # This prevents matching on generic terms like "мг", "капсули", etc.
         products = self.product_matcher.filter_by_name_match(products, search_term)
 
-        # Format catalog response with VP template (safety, triage, footer)
+        # Format catalog response with VP template (safety, triage, footer). No sentence-level
+        # garbage filter here either: the template has no model output and the filter cut the products out.
         response = self.response_builder.format_catalog_response(search_term, products, user_input)
-
-        # Validate response for garbage text
-        if self.text_validator.contains_garbage(response):
-            cleaned_response = self.text_validator.filter_garbage_sentences(response)
-            if cleaned_response:
-                logger.info("Catalog response cleaned")
-                response = cleaned_response
 
         duration_ms = (time.perf_counter() - start_time) * 1000
         logger.info(
