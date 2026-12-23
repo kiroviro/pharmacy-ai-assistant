@@ -1,8 +1,8 @@
 """
 Data loader for ViaPharma product catalogue.
 
-Reads from data/products_processed.csv — the pre-processed flat CSV produced
-by the pharmacy-to-shopify pipeline and kept up-to-date by price_sync.py.
+Reads the flat product CSV named by the VIAPHARMA_PRODUCT_CSV_PATH setting.
+The catalogue is not shipped with the repository; data/README.md describes its format.
 """
 
 from dataclasses import dataclass, field
@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.config import get_settings
 from src.logging_config import get_logger
 
 logger = get_logger("viapharma.data_loader")
@@ -107,20 +108,38 @@ def _float(val) -> float:
     return 0.0
 
 
-def load_products(data_dir: str = "data") -> list[ParsedProduct]:
+def resolve_csv_path(csv_path: str | None = None) -> Path:
     """
-    Load products from data/products_processed.csv.
+    Return the catalogue CSV path (default: the product_csv_path setting).
+
+    Raises:
+        FileNotFoundError: the catalogue file does not exist
+    """
+    resolved = Path(csv_path or get_settings().product_csv_path)
+
+    if not resolved.is_file():
+        raise FileNotFoundError(
+            f"Product catalogue not found: {resolved}. "
+            "The catalogue is not shipped with this repository. "
+            "Set VIAPHARMA_PRODUCT_CSV_PATH to a CSV in the format described in data/README.md."
+        )
+    return resolved
+
+
+def load_products(csv_path: str | None = None) -> list[ParsedProduct]:
+    """
+    Load products from the catalogue CSV.
 
     Args:
-        data_dir: Directory containing products_processed.csv (default: "data")
+        csv_path: Path to the catalogue CSV (default: the product_csv_path setting)
 
     Returns:
         List of ParsedProduct objects with status == "Active"
-    """
-    csv_path = Path(data_dir) / "products_processed.csv"
 
-    if not csv_path.exists():
-        raise FileNotFoundError(f"Product CSV not found: {csv_path}")
+    Raises:
+        FileNotFoundError: the catalogue file does not exist
+    """
+    csv_path = resolve_csv_path(csv_path)
 
     logger.info(f"Loading products from {csv_path}...")
     df = pd.read_csv(csv_path, encoding="utf-8")

@@ -64,7 +64,10 @@ class Settings(BaseSettings):
     # Product Settings
     # ==========================================================================
     product_base_url: str = Field(default="https://viapharma.us/products", description="Base URL for product links")
-    product_data_dir: str = Field(default="data", description="Directory containing products_processed.csv")
+    product_csv_path: str = Field(
+        default="data/products_processed.csv",
+        description="Path to the product catalogue CSV (not shipped with the repository, see data/README.md)",
+    )
 
     # ==========================================================================
     # Pipeline Settings

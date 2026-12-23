@@ -4,6 +4,8 @@ Comprehensive tests for ProductStore (src/product_store.py).
 Goal: Increase coverage from 18% to 75%+
 """
 
+from pathlib import Path
+
 import pytest
 from unittest.mock import patch, MagicMock
 from src.product_store import (
@@ -12,6 +14,8 @@ from src.product_store import (
     MIN_SIMILARITY_THRESHOLD,
     TREATMENT_CATEGORY_MAP,
 )
+
+SAMPLE_CSV = Path(__file__).parent / "fixtures" / "sample_products.csv"
 
 
 class TestProductStoreInitialization:
@@ -341,6 +345,31 @@ class TestOTCFiltering:
         assert results[0]["is_otc"] is True
         assert results[1]["is_otc"] is False  # Prescription products are included
         assert results[2]["is_otc"] is True
+
+
+class TestLoadProducts:
+    """Loading the catalogue CSV into the collection."""
+
+    @pytest.fixture
+    def mock_store(self, tmp_path):
+        store = ProductStore(db_path=str(tmp_path / "test_db"))
+        store.client = MagicMock()
+        store._collection = MagicMock()
+        store._collection.count.return_value = 0
+        return store
+
+    def test_loads_every_active_product_once(self, mock_store):
+        mock_store.load_products(csv_path=str(SAMPLE_CSV))
+
+        added = mock_store._collection.add.call_args.kwargs
+        assert len(added["ids"]) == len(set(added["ids"])) == 12
+        assert added["metadatas"][0]["price_eur"] == 2.10
+
+    def test_force_reload_keeps_the_collection_when_the_csv_is_missing(self, mock_store, tmp_path):
+        with pytest.raises(FileNotFoundError):
+            mock_store.load_products(csv_path=str(tmp_path / "missing.csv"), force_reload=True)
+
+        mock_store.client.delete_collection.assert_not_called()
 
 
 if __name__ == "__main__":

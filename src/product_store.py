@@ -267,12 +267,12 @@ class ProductStore:
             )
         return self._collection
 
-    def load_products(self, data_dir: str = "data", force_reload: bool = False) -> int:
+    def load_products(self, csv_path: str | None = None, force_reload: bool = False) -> int:
         """
-        Load products from CSV files into ChromaDB.
+        Load products from the catalogue CSV into ChromaDB.
 
         Args:
-            data_dir: Directory containing product CSV files
+            csv_path: Path to the catalogue CSV (default: the product_csv_path setting)
             force_reload: If True, delete existing collection and reload
 
         Returns:
@@ -285,6 +285,9 @@ class ProductStore:
             )
             return self.collection.count()
 
+        # Load and parse products first: a missing catalogue must not wipe the existing collection
+        products = load_products(csv_path)
+
         # Delete existing collection if force reload
         if force_reload:
             try:
@@ -293,9 +296,6 @@ class ProductStore:
                 logger.info("Deleted existing collection.")
             except Exception as e:
                 logger.debug(f"Collection deletion failed (collection may not exist): {e}")
-
-        # Load and parse products
-        products = load_products(data_dir)
 
         if not products:
             logger.warning("No products to load.")

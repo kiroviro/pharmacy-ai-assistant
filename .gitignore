@@ -51,11 +51,10 @@ models/
 
 # Output/generated files
 output/
-!output/test_results.json
 
-# Data files (may contain large CSVs)
+# Product catalogue and price reports (never commit: third-party data)
 data/*.csv
-!data/products_processed.csv
+data/price_validation/
 
 # ChromaDB (generated, can be rebuilt)
 data/chromadb/
