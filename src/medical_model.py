@@ -19,7 +19,7 @@ from mlx_lm import generate, load
 from mlx_lm.sample_utils import make_sampler
 
 from src.config import get_settings
-from src.logging_config import get_logger
+from src.logging_config import describe_private_text, get_logger
 
 logger = get_logger("viapharma.medical_model")
 
@@ -460,9 +460,7 @@ class MedicalModel:
             cache_key = self._get_cache_key(symptoms, temperature)
             cached_result = self._get_from_cache(cache_key)
             if cached_result is not None:
-                logger.info(
-                    "Returning cached medical reasoning", extra={"cache_key": cache_key, "query_preview": symptoms[:50]}
-                )
+                logger.info("Returning cached medical reasoning", extra={"cache_key": cache_key})
                 return cached_result
 
         # Load model if needed
@@ -481,7 +479,7 @@ class MedicalModel:
         except FuturesTimeoutError:
             logger.warning(
                 f"MedGemma inference timeout after {timeout_seconds}s, using fallback reasoning",
-                extra={"query_preview": symptoms[:50], "timeout": timeout_seconds},
+                extra={**describe_private_text(symptoms), "timeout": timeout_seconds},
             )
             # Return simple fallback reasoning instead of failing
             return self._get_fallback_reasoning(symptoms)
@@ -527,13 +525,12 @@ class MedicalModel:
                 extra={
                     "cache_key": cache_key,
                     "inference_time_ms": round(inference_time_ms, 2),
-                    "query_preview": symptoms[:50],
                 },
             )
         else:
             logger.info(
                 "Medical reasoning completed (not cached)",
-                extra={"inference_time_ms": round(inference_time_ms, 2), "query_preview": symptoms[:50]},
+                extra={"inference_time_ms": round(inference_time_ms, 2)},
             )
 
         return result

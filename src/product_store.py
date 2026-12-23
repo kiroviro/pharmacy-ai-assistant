@@ -14,7 +14,7 @@ import chromadb
 from chromadb.config import Settings
 
 from src.data_loader import load_products
-from src.logging_config import get_logger
+from src.logging_config import describe_private_text, get_logger
 
 logger = get_logger("viapharma.product_store")
 
@@ -434,8 +434,8 @@ class ProductStore:
             List of products matching query keywords
         """
         logger.warning(
-            f"Vector search fallback triggered for query: '{query[:50]}...'",
-            extra={"query_length": len(query), "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS},
+            "Vector search fallback triggered",
+            extra={**describe_private_text(query), "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS},
         )
 
         # Get all products from collection (this is cached by ChromaDB)
@@ -536,7 +536,7 @@ class ProductStore:
         except FuturesTimeoutError:
             logger.warning(
                 "Vector search timeout, using keyword fallback",
-                extra={"query_preview": query[:50], "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS},
+                extra={**describe_private_text(query), "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS},
             )
             return self._keyword_search_fallback(
                 query, n_results=n_results, preferred_ingredients=preferred_ingredients

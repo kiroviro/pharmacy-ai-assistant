@@ -426,7 +426,8 @@ class SafetyLayer:
                 unique_matches = list(set(matches))
                 if is_red_flag:
                     logger.warning(
-                        f"{severity.upper()} symptoms detected", extra={"severity": severity, "matched": unique_matches}
+                        f"{severity.upper()} symptoms detected",
+                        extra={"severity": severity, "matched_count": len(unique_matches)},
                     )
                 return SafetyCheckResult(
                     is_red_flag=is_red_flag,
@@ -474,12 +475,12 @@ class SafetyLayer:
 
         # If hard-coded found emergency, return immediately
         if keyword_result.severity == "emergency":
-            logger.info("Hard-coded safety detected EMERGENCY", extra={"matched": keyword_result.matched_symptoms})
+            logger.info("Hard-coded safety detected EMERGENCY")
             return keyword_result
 
         # If hard-coded found urgent, return it unless the LLM found the more severe emergency
         if keyword_result.severity == "urgent" and llm_safety_level != "emergency":
-            logger.info("Hard-coded safety detected URGENT", extra={"matched": keyword_result.matched_symptoms})
+            logger.info("Hard-coded safety detected URGENT")
             return keyword_result
 
         # Fail closed: without a usable safety level from the LLM the query was not assessed
@@ -502,7 +503,7 @@ class SafetyLayer:
                 "LLM safety augmentation detected red flag",
                 extra={
                     "llm_level": llm_safety_level,
-                    "llm_flags": llm_detected_flags,
+                    "llm_flag_count": len(llm_detected_flags),
                     "keyword_level": keyword_result.severity,
                 },
             )

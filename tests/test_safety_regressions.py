@@ -23,7 +23,7 @@ def model_json(level: str | None, is_pharmacy_related: bool = True) -> str:
         "recommendation": {"treatment_category": "vitamins", "explanation_bg": "Общо обяснение за умората."},
     }
     if level is not None:
-        output["safety"] = {"level": level, "detected_flags": ["flag"], "action": "call_emergency"}
+        output["safety"] = {"level": level, "detected_flags": ["dizziness"], "action": "call_emergency"}
     return json.dumps(output, ensure_ascii=False)
 
 

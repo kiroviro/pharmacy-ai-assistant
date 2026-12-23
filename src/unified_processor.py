@@ -20,7 +20,7 @@ from mlx_lm import generate, load
 from mlx_lm.sample_utils import make_sampler
 
 from src.config import get_settings
-from src.logging_config import get_logger
+from src.logging_config import describe_private_text, get_logger
 from src.prompts.unified_prompt import UNIFIED_SYSTEM_PROMPT, build_prompt
 from src.safety import KNOWN_SAFETY_LEVELS
 from src.utils.validation import is_empty_or_whitespace
@@ -273,7 +273,7 @@ class UnifiedProcessor:
         if use_cache:
             cached = self._cache.get(query)
             if cached is not None:
-                logger.info("Returning cached unified result", extra={"query_preview": query[:50]})
+                logger.info("Returning cached unified result", extra=describe_private_text(query))
                 return cached
 
         # Load model if needed
@@ -309,7 +309,7 @@ class UnifiedProcessor:
                 "inference_time_ms": round(inference_time_ms, 2),
                 "is_pharmacy_related": result.intent.is_pharmacy_related,
                 "safety_level": result.safety.level,
-                "query_preview": query[:50],
+                **describe_private_text(query),
             },
         )
 
@@ -330,13 +330,15 @@ class UnifiedProcessor:
         json_data = self._extract_json(response)
 
         if json_data is None:
-            logger.warning("Failed to parse LLM response as JSON, using fallback", extra={"response": response[:200]})
+            logger.warning(
+                "Failed to parse LLM response as JSON, using fallback", extra={"response_length": len(response)}
+            )
             return self._fallback_result(original_query)
 
         try:
             return self._build_result_from_json(json_data)
         except Exception as e:
-            logger.warning(f"Failed to build result from JSON: {e}", extra={"json_data": json_data})
+            logger.warning(f"Failed to build result from JSON: {type(e).__name__}")
             return self._fallback_result(original_query)
 
     def _extract_json(self, response: str) -> dict | None:

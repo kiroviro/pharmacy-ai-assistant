@@ -302,3 +302,12 @@ def hash_for_audit(text: str) -> str:
     import hashlib
 
     return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def describe_private_text(text: str) -> dict:
+    """
+    Log fields for a user's text that do not reveal it: its length and a short hash.
+
+    Health questions are sensitive personal data and must not be written to the log in clear text.
+    """
+    return {"query_length": len(text), "query_hash": hash_for_audit(text)}

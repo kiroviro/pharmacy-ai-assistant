@@ -15,7 +15,7 @@ from src.common.contraindications import (
 # Import from pipeline submodules
 from src.common.models import PipelineResult, Product
 from src.config import get_settings
-from src.logging_config import get_logger
+from src.logging_config import describe_private_text, get_logger
 from src.medical_model import MedicalReasoning, get_medical_model
 from src.pipeline.ingredient_analyzer import IngredientAnalyzer
 from src.pipeline.product_ingredients import (
@@ -213,7 +213,7 @@ class Pipeline:
         Now uses hybrid search for better brand/product name matching.
         """
         start_time = time.perf_counter()
-        logger.info("Processing catalog query", extra={"search_term": search_term})
+        logger.info("Processing catalog query", extra=describe_private_text(search_term))
 
         # Direct product search - no medical reasoning needed
         if self.product_store.collection.count() == 0:
@@ -282,10 +282,7 @@ class Pipeline:
         start_time = time.perf_counter()
         logger.info(
             "Processing query",
-            extra={
-                "query_length": len(user_input),
-                "query_preview": user_input[:50] + "..." if len(user_input) > 50 else user_input,
-            },
+            extra=describe_private_text(user_input),
         )
 
         # Step 0: Hard-coded safety fast-path (ALWAYS runs - non-negotiable)
@@ -317,9 +314,7 @@ class Pipeline:
                 products = self._convert_to_products(products)
                 products = self.safety_layer.filter_otc_only(products)
                 if products:
-                    logger.info(
-                        "Single drug name matched catalog", extra={"query": user_input, "products_found": len(products)}
-                    )
+                    logger.info("Single drug name matched catalog", extra={"products_found": len(products)})
                     return self._process_catalog_query(user_input, user_input)
             except Exception as e:
                 logger.debug(f"Catalog search for drug name failed: {e}")
@@ -371,7 +366,7 @@ class Pipeline:
                 "Red flag detected by hybrid safety check",
                 extra={
                     "severity": safety_result.severity,
-                    "matched": safety_result.matched_symptoms,
+                    "matched_count": len(safety_result.matched_symptoms),
                 },
             )
             return PipelineResult(

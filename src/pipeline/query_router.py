@@ -50,7 +50,7 @@ def is_catalog_query(text: str) -> tuple[bool, str]:
             if pattern.search(text_lower):
                 search_term = extract_catalog_search_term(text)
                 if search_term:
-                    logger.debug(f"Catalog query detected ({pattern_type})", extra={"search_term": search_term})
+                    logger.debug(f"Catalog query detected ({pattern_type})")
                     return True, search_term
         return False, ""
 
@@ -69,7 +69,7 @@ def is_catalog_query(text: str) -> tuple[bool, str]:
     if has_category and not has_symptom_words(text_lower):
         search_term = extract_catalog_search_term(text)
         if search_term:
-            logger.debug("Catalog query detected (category keyword)", extra={"search_term": search_term})
+            logger.debug("Catalog query detected (category keyword)")
             return True, search_term
 
     return False, ""

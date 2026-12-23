@@ -276,7 +276,7 @@ class ProductMatcher:
 
         # If filtering removed everything, be lenient and return top results
         if not filtered and products:
-            logger.warning(f"No products matched search term '{search_term}', returning top results")
+            logger.warning("No products matched the search term, returning top results")
             return products[:3]
 
         return filtered
