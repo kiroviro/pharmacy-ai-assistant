@@ -448,6 +448,16 @@ class TestUnifiedProcessorIntegration:
         # LLM should only be called once
         assert mock_processor._mock_generate.call_count == 1
 
+    def test_unusable_output_is_not_safe_and_not_cached(self, mock_processor):
+        """A reply that cannot be parsed must not count as safe, and must not stick in the cache."""
+        mock_processor._mock_generate.return_value = "This is not JSON"
+
+        first = mock_processor.process("главоболие")
+        second = mock_processor.process("главоболие")
+
+        assert (first.safety.level, second.from_cache) == ("unknown", False)
+        assert mock_processor._mock_generate.call_count == 2
+
 
 # =============================================================================
 # SAFETY INTEGRATION TESTS

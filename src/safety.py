@@ -15,6 +15,9 @@ from src.logging_config import get_logger
 
 logger = get_logger("viapharma.safety")
 
+# Safety levels the LLM may report. Anything else means "not assessed" and is treated as a red flag.
+KNOWN_SAFETY_LEVELS = ("safe", "warning", "urgent", "emergency")
+
 
 # =============================================================================
 # UNICODE NORMALIZATION
@@ -479,6 +482,17 @@ class SafetyLayer:
             logger.info("Hard-coded safety detected URGENT", extra={"matched": keyword_result.matched_symptoms})
             return keyword_result
 
+        # Fail closed: without a usable safety level from the LLM the query was not assessed
+        if llm_safety_level not in KNOWN_SAFETY_LEVELS:
+            logger.warning("LLM gave no usable safety level", extra={"keyword_level": keyword_result.severity})
+            return SafetyCheckResult(
+                is_red_flag=True,
+                severity="unknown",
+                matched_symptoms=[],
+                message=self._get_message_for_severity("unknown"),
+                should_refer_to_doctor=True,
+            )
+
         # Compare with LLM result - take the more severe
         llm_is_red_flag = llm_safety_level in ("emergency", "urgent")
 
@@ -537,6 +551,11 @@ class SafetyLayer:
 ℹ️ Не препоръчваме самолечение при тези симптоми.""",
         "warning": """ℹ️ **Забележка:** Ако симптомите продължат повече от няколко дни или се влошат,
 моля консултирайте се с лекар.""",
+        "unknown": """⚠️ **Не успях да преценя въпроса ви, затова не препоръчвам продукти.**
+
+- При тежки или внезапни симптоми се обадете на **112** (Спешна помощ)
+- За съвет се обърнете към лекар или фармацевт
+- Можете да зададете въпроса отново с други думи""",
     }
 
     def _get_message_for_severity(self, severity: str) -> str:

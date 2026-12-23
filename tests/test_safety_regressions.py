@@ -35,6 +35,11 @@ BYPASSES = [
     pytest.param("детето ми изпи белина", model_json("safe"), EMERGENCY, id="child-drank-bleach"),
     pytest.param("повръщам кръв", model_json("safe"), SEE_A_DOCTOR, id="vomiting-blood-verb"),
     pytest.param("искам да се самоубия", model_json("safe", False), EMERGENCY, id="suicide-verb"),
+    # Review item 2: model output that is not usable JSON counted as "safe".
+    pytest.param("от вчера ми причернява и ми е много зле", "Sorry, I cannot answer that.", EMERGENCY, id="not-json"),
+    pytest.param("от вчера ми причернява и ми е много зле", model_json(None), EMERGENCY, id="no-safety-level"),
+    pytest.param("от вчера ми причернява и ми е много зле", model_json("critical"), EMERGENCY, id="unknown-level"),
+    pytest.param("от вчера ми причернява и ми е много зле", model_json(" Emergency "), EMERGENCY, id="level-case"),
     # Review item 3: an urgent symptom inside a shopping question went to the catalogue.
     pytest.param("търся нещо за кръв в урината", model_json("safe"), SEE_A_DOCTOR, id="urgent-in-catalogue-query"),
 ]

@@ -22,6 +22,7 @@ from mlx_lm.sample_utils import make_sampler
 from src.config import get_settings
 from src.logging_config import get_logger
 from src.prompts.unified_prompt import UNIFIED_SYSTEM_PROMPT, build_prompt
+from src.safety import KNOWN_SAFETY_LEVELS
 from src.utils.validation import is_empty_or_whitespace
 
 logger = get_logger("viapharma.unified_processor")
@@ -45,7 +46,8 @@ class IntentResult:
 class SafetyResult:
     """Safety detection result from LLM."""
 
-    level: Literal["safe", "warning", "urgent", "emergency"]
+    # "unknown": the LLM output had no usable safety level; the safety layer treats it as a red flag
+    level: Literal["safe", "warning", "urgent", "emergency", "unknown"]
     detected_flags: list[str] = field(default_factory=list)
     action: Literal["proceed", "warn_and_proceed", "refer_to_doctor", "call_emergency"] = "proceed"
 
@@ -297,8 +299,8 @@ class UnifiedProcessor:
         result.processing_time_ms = inference_time_ms
         result.raw_response = response
 
-        # Cache result
-        if use_cache:
+        # Cache result (an unassessed reply is not cached: the next attempt may parse)
+        if use_cache and result.safety.level != "unknown":
             self._cache.set(query, result)
 
         logger.info(
@@ -367,8 +369,9 @@ class UnifiedProcessor:
 
         # Safety
         safety_data = data.get("safety", {})
+        level = str(safety_data.get("level", "")).strip().lower()
         safety = SafetyResult(
-            level=safety_data.get("level", "safe"),
+            level=level if level in KNOWN_SAFETY_LEVELS else "unknown",
             detected_flags=safety_data.get("detected_flags", []),
             action=safety_data.get("action", "proceed"),
         )
@@ -448,9 +451,10 @@ class UnifiedProcessor:
                 rejection_reason=None if is_pharmacy else "non_medical_detected",
             ),
             safety=SafetyResult(
-                level="emergency" if is_emergency else "safe",
+                # Never "safe": nothing was assessed, so the safety layer must fail closed
+                level="emergency" if is_emergency else "unknown",
                 detected_flags=["fallback_detection"] if is_emergency else [],
-                action="call_emergency" if is_emergency else "proceed",
+                action="call_emergency" if is_emergency else "refer_to_doctor",
             ),
             extraction=ExtractionResult(
                 symptoms=[],
