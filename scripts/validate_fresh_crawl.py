@@ -6,6 +6,7 @@ Validate fresh crawl data against live benu.bg prices.
 import csv
 import random
 import re
+import sys
 import time
 
 import requests
@@ -45,7 +46,9 @@ def fetch_benu_price(url_handle: str, session: requests.Session) -> tuple[float 
 
 def main():
     # Load fresh crawl
-    fresh_crawl_path = "/Users/kiril/IdeaProjects/pharmacy-to-shopify/data/benu.bg/raw/products.csv"
+    if len(sys.argv) != 2:
+        sys.exit("usage: python scripts/validate_fresh_crawl.py <path to the crawl CSV>")
+    fresh_crawl_path = sys.argv[1]
 
     products = []
     with open(fresh_crawl_path, encoding="utf-8") as f:
