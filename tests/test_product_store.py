@@ -39,9 +39,10 @@ class TestProductStoreInitialization:
         # Not loaded initially
         assert store._embedding_fn is None
 
-        # Loaded on first access
-        _ = store.embedding_fn
-        assert store._embedding_fn is not None
+        # Loaded on first access (the real class would download the embedding model)
+        with patch("chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction") as embedding_class:
+            assert store.embedding_fn is embedding_class.return_value
+        embedding_class.assert_called_once_with(model_name=store.embedding_model_name)
 
 
 class TestHomeopathyDetection:
