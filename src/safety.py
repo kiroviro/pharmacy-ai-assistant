@@ -349,18 +349,55 @@ class SafetyLayer:
             "hearing loss",
         }
 
+        # Other wordings of the phrases above: verb forms, word order, third person.
+        # These are regular expressions (the sets above are literal phrases).
+        # Use non-capturing groups only: the whole match is reported as the symptom.
+        self.emergency_wordings = [
+            # Chest pain: "боли ме в гърдите", "стяга ме в гърдите", "в гърдите ме стяга", "гръдна болка"
+            r"(?:бол\w*|стяга\w*|натиск\w*|тежест\w*)\s+(?:ме\s+|ми\s+)?в(?:ъв)?\s+гърдите",
+            r"в(?:ъв)?\s+гърдите\s+(?:ме\s+|ми\s+)?(?:боли|стяга|тежи)",
+            r"(?:бол\w*|стяга\w*)\s+(?:ме\s+|ми\s+)?гърдите",
+            r"гърдите\s+(?:ме\s+|ми\s+)?(?:бол\w*|стяга\w*)",
+            r"гръдна\s+болка",
+            # Breathing: "задъхвам се", "не ми стига въздух", "не може да диша", "спря да диша"
+            r"задъхва\w*",
+            r"не\s+(?:ми|му|ѝ|й|им)\s+стига\s+въздух",
+            r"недостиг\s+на\s+въздух",
+            r"не\s+(?:мога|може|можем|могат)\s+да\s+(?:си\s+поем\w*|диша\w*)",
+            r"(?:спря|спира|престана)\s+да\s+диша",
+            # Swallowed a chemical, a battery or a magnet: "изпи белина", "пи от препарата", "глътна батерия"
+            r"(?:изпи\w*|пи|пил\w*|глътна\w*|погълна\w*|нагълта\w*|изяде\w*|лапна\w*)\s+(?:\w+\s+){0,3}?"
+            r"(?:белина\w*|препарат\w*|почистващ\w*|обезмаслител\w*|сода\s+каустик|антифриз\w*|разредител\w*"
+            r"|ацетон\w*|бензин\w*|отрова\w*|батери\w*|магнит\w*)",
+            r"белина",
+            # Overdose in any person: "предозира", "предозирал", "предозиране"
+            r"предозир\w*",
+            # Self-harm: "да се самоубия", "ще се убия", "не ми се живее", "край на живота си"
+            r"самоуби\w*",
+            r"(?:да|ще)\s+се\s+уби[яе]",
+            r"не\s+ми\s+се\s+живее",
+            r"край\s+на\s+живота\s+(?:си|ми)",
+            r"по-добре\s+да\s+ме\s+няма",
+        ]
+        self.urgent_wordings = [
+            # Blood where it should not be: "повръщам кръв", "кашлям кръв", "уринирам с кръв", "кръв в повърнатото"
+            r"(?:повръща\w*|повърна\w*|кашля\w*|изкашля\w*|храч\w*|уринира\w*|пика[яе]\w*)\s+(?:с\s+)?кръв",
+            r"кръв\w*\s+(?:в|във|при)\s+(?:повърнат\w*|храчк\w*|урин\w*|изпражнени\w*)",
+            r"(?:повърнат\w*|храчк\w*|урин\w*|изпражнени\w*)\s+(?:ми\s+|му\s+|ѝ\s+|й\s+)?има\s+кръв",
+        ]
+
         # Compile patterns
         self._compile_patterns()
 
     def _compile_patterns(self):
         """Compile regex patterns for symptom matching."""
 
-        def make_pattern(keywords):
+        def make_pattern(keywords, wordings=()):
             escaped = [re.escape(kw) for kw in keywords]
-            return re.compile("(" + "|".join(escaped) + ")", re.IGNORECASE)
+            return re.compile("(" + "|".join([*escaped, *wordings]) + ")", re.IGNORECASE)
 
-        self._emergency_pattern = make_pattern(self.emergency_symptoms)
-        self._urgent_pattern = make_pattern(self.urgent_symptoms)
+        self._emergency_pattern = make_pattern(self.emergency_symptoms, self.emergency_wordings)
+        self._urgent_pattern = make_pattern(self.urgent_symptoms, self.urgent_wordings)
         self._warning_pattern = make_pattern(self.warning_symptoms)
 
     def check_safety(self, text: str, include_medical_reasoning: bool = True) -> SafetyCheckResult:

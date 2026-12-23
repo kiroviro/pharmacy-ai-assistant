@@ -9,6 +9,8 @@ import json
 
 import pytest
 
+from src.safety import SafetyLayer
+
 EMERGENCY = "112"
 SEE_A_DOCTOR = "консултация с лекар"
 
@@ -28,6 +30,11 @@ def model_json(level: str | None, is_pharmacy_related: bool = True) -> str:
 BYPASSES = [
     # Review item 1: the intent refusal ran before the model's safety level was read.
     pytest.param("вече не виждам смисъл да продължавам", model_json("emergency", False), EMERGENCY, id="refusal-first"),
+    # Review item 2: other wordings that the keyword list missed.
+    pytest.param("боли ме в гърдите и се задъхвам", model_json("safe"), EMERGENCY, id="chest-pain-verb"),
+    pytest.param("детето ми изпи белина", model_json("safe"), EMERGENCY, id="child-drank-bleach"),
+    pytest.param("повръщам кръв", model_json("safe"), SEE_A_DOCTOR, id="vomiting-blood-verb"),
+    pytest.param("искам да се самоубия", model_json("safe", False), EMERGENCY, id="suicide-verb"),
     # Review item 3: an urgent symptom inside a shopping question went to the catalogue.
     pytest.param("търся нещо за кръв в урината", model_json("safe"), SEE_A_DOCTOR, id="urgent-in-catalogue-query"),
 ]
@@ -48,6 +55,29 @@ def test_bypass_gets_the_safety_message_and_no_products(
     for search in (pipeline.product_store.search, pipeline.product_store.hybrid_search):
         search.assert_not_called()
     pipeline.product_store.search_by_category.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("text", "severity"),
+    [
+        ("в гърдите ме стяга от сутринта", "emergency"),
+        ("имам гръдна болка", "emergency"),
+        ("не ми стига въздух", "emergency"),
+        ("баща ми не може да диша", "emergency"),
+        ("бебето глътна батерия от играчка", "emergency"),
+        ("синът ми пи от препарата за чинии", "emergency"),
+        ("майка ми предозира с хапчетата", "emergency"),
+        ("не ми се живее", "emergency"),
+        ("мисля да сложа край на живота си", "emergency"),
+        ("кашлям кръв", "urgent"),
+        ("има кръв в повърнатото", "urgent"),
+        ("уринирам с кръв", "urgent"),
+    ],
+)
+def test_symptoms_in_other_words_are_flagged(text, severity):
+    result = SafetyLayer().check_safety(text)
+
+    assert (result.severity, result.is_red_flag) == (severity, True)
 
 
 SHOPPING_QUESTIONS = [
