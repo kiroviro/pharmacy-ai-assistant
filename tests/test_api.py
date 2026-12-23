@@ -7,6 +7,7 @@ Uses mocking for the pipeline to enable fast testing.
 
 # Import after setting up mocks
 import sys
+import threading
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -345,6 +346,68 @@ class TestAdminAuth:
 
         assert response.status_code == 503
         assert "VIAPHARMA_PRODUCT_CSV_PATH" in response.json()["detail"]
+
+
+class TestChatProtection:
+    """Optional chat key, bounded queue, and streaming that goes through the same accounting."""
+
+    def test_chat_key_is_required_when_configured(self, client, server, monkeypatch):
+        monkeypatch.setattr(server.settings, "chat_api_key", "test-chat-key")
+
+        assert client.post("/v1/chat/completions", json=CHAT_BODY).status_code == 401
+        accepted = client.post(
+            "/v1/chat/completions", json=CHAT_BODY, headers={"Authorization": "Bearer test-chat-key"}
+        )
+        assert accepted.status_code == 200
+
+    @pytest.mark.parametrize(
+        ("waiting_clients", "expected_status"),
+        [
+            (["a", "b", "c", "d"], 503),  # queue full
+            (["testclient", "testclient"], 429),  # this client already holds its share
+            (["a", "b", "testclient"], 200),
+        ],
+    )
+    def test_queue_limits(self, client, server, waiting_clients, expected_status):
+        for waiting in waiting_clients:
+            assert server.request_queue.try_enter(waiting)
+
+        response = client.post("/v1/chat/completions", json=CHAT_BODY)
+
+        assert response.status_code == expected_status
+        assert ("Retry-After" in response.headers) is (expected_status != 200)
+
+    def test_finished_request_frees_its_place(self, client, server):
+        for _ in range(6):
+            assert client.post("/v1/chat/completions", json=CHAT_BODY).status_code == 200
+
+    def test_timed_out_request_keeps_its_place_until_the_worker_is_done(self, client, server, monkeypatch):
+        worker_may_finish = threading.Event()
+        monkeypatch.setattr(server.settings, "request_timeout_seconds", 0.05)
+        monkeypatch.setattr(server.settings, "max_queued_requests", 1)
+
+        with patch.object(mock_pipeline, "process", side_effect=lambda text: worker_may_finish.wait(5)):
+            assert client.post("/v1/chat/completions", json=CHAT_BODY).status_code == 504
+            assert server.request_queue.is_full()
+
+            worker_may_finish.set()
+            server.executor.submit(lambda: None).result(timeout=5)  # the single worker is free again
+            assert not server.request_queue.is_full()
+
+    def test_streaming_is_counted_and_audited(self, client, server):
+        with patch("api_server.log_medical_query") as audit:
+            response = client.post("/v1/chat/completions", json={**CHAT_BODY, "stream": True})
+
+        assert response.status_code == 200 and "data: [DONE]" in response.text
+        assert server.metrics_store["requests_success"] == 1
+        audit.assert_called_once()
+
+    def test_streaming_reports_a_pipeline_error(self, client, server):
+        with patch.object(mock_pipeline, "process", side_effect=RuntimeError("model failed")):
+            response = client.post("/v1/chat/completions", json={**CHAT_BODY, "stream": True})
+
+        assert response.status_code == 500
+        assert server.metrics_store["requests_failed"] == 1
 
 
 class TestCORS:

@@ -817,6 +817,9 @@ async def list_models():
 @app.post("/chat/completions", response_model=ChatCompletionResponse)
 async def chat_completions(request: ChatCompletionRequest, req: Request):
     """OpenAI-compatible chat completions endpoint."""
+    if settings.chat_api_key is not None:
+        _require_bearer(req, settings.chat_api_key)
+
     user_message = _extract_user_message(request.messages)
     if not user_message:
         logger.warning("No user message in request")
@@ -827,10 +830,9 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
         "Chat request", extra={"model": request.model, "message_length": len(user_message), "stream": request.stream}
     )
 
-    if request.stream:
-        return await _stream_response(user_message, request.model)
-
-    result = await _process_with_timeout(user_message)
+    # Streaming and plain requests share one path: same queue, timeout, metrics and audit.
+    client_ip = get_client_ip(req)
+    result = await _process_with_timeout(user_message, client_ip)
 
     logger.debug(
         "Pipeline result",
@@ -842,8 +844,10 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     )
 
     _update_metrics(result)
-    _log_audit(user_message, result, get_client_ip(req))
+    _log_audit(user_message, result, client_ip)
 
+    if request.stream:
+        return _stream_response(result.response, request.model)
     return _build_chat_response(request, result)
 
 
@@ -855,13 +859,26 @@ def _extract_user_message(messages: list[Message]) -> str | None:
     return None
 
 
-async def _process_with_timeout(user_message: str):
-    """Process message through pipeline with timeout handling."""
-    loop = asyncio.get_event_loop()
+async def _process_with_timeout(user_message: str, client_ip: str):
+    """
+    Process message through pipeline on the single worker, with a bounded queue and a timeout.
+
+    A full queue is refused at once (503), as is a client that already holds its share (429),
+    so one client cannot make everybody else wait for a timeout.
+    """
+    if not request_queue.try_enter(client_ip):
+        if request_queue.is_full():
+            status_code, detail = 503, "Сървърът е зает. Моля, опитайте отново след малко."
+        else:
+            status_code, detail = 429, "Предишните ви въпроси още се обработват. Моля, изчакайте отговора."
+        raise HTTPException(status_code=status_code, detail=detail, headers={"Retry-After": "10"})
+
+    job = executor.submit(_process_message, user_message)
+    # The place is freed when the worker is done with the job (or the job is cancelled while
+    # still waiting), not at the timeout: a running inference cannot be interrupted.
+    job.add_done_callback(lambda _: request_queue.leave(client_ip))
     try:
-        return await asyncio.wait_for(
-            loop.run_in_executor(executor, _process_message, user_message), timeout=settings.request_timeout_seconds
-        )
+        return await asyncio.wait_for(asyncio.wrap_future(job), timeout=settings.request_timeout_seconds)
     except TimeoutError:
         logger.error("Request timed out")
         metrics_store["requests_total"] += 1
@@ -938,24 +955,14 @@ def _process_message(user_message: str):
     return pipeline.process(user_message)
 
 
-async def _stream_response(user_message: str, model: str):
-    """Stream response in SSE format (OpenAI streaming format)."""
+def _stream_response(response_text: str, model: str) -> StreamingResponse:
+    """Send a finished pipeline answer in SSE format (OpenAI streaming format)."""
 
     async def generate():
-        loop = asyncio.get_event_loop()
-        try:
-            result = await asyncio.wait_for(
-                loop.run_in_executor(executor, _process_message, user_message), timeout=settings.request_timeout_seconds
-            )
-        except TimeoutError:
-            yield f"data: {json.dumps({'error': {'message': 'Заявката отне твърде дълго', 'type': 'timeout_error'}}, ensure_ascii=False)}\n\n"
-            yield "data: [DONE]\n\n"
-            return
-
         response_id = f"chatcmpl-{uuid.uuid4().hex[:8]}"
         created = int(time.time())
 
-        words = result.response.split(" ")
+        words = response_text.split(" ")
         for i, word in enumerate(words):
             chunk_content = word + (" " if i < len(words) - 1 else "")
             chunk = {
