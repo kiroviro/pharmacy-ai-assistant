@@ -11,6 +11,9 @@ This prompt consolidates:
 All in a single LLM call for efficiency and semantic understanding.
 """
 
+import json
+import re
+
 UNIFIED_SYSTEM_PROMPT = """You are a Bulgarian pharmacy assistant AI for ViaPharma. Process customer queries with medical accuracy and safety as the top priority.
 
 <capabilities>
@@ -351,9 +354,26 @@ Remember: Always provide explanation_bg, self_care_tips_bg, and warnings_bg in B
 Now analyze the query and output ONLY valid JSON:"""
 
 
+# Anything shaped like a tag: Gemma control tokens (<end_of_turn>, <start_of_turn>, <bos>)
+# and the XML-style section tags this prompt uses (</examples>, <safety_rules>).
+_TAG = re.compile(r"</?[A-Za-z_][\w\-]*[^<>]*>")
+
+
+def strip_prompt_tags(text: str) -> str:
+    """Remove control tokens and prompt tags from user text, so it cannot end its turn or a prompt section."""
+    previous = None
+    while previous != text:  # repeat: removing a tag can join the halves of another one
+        previous = text
+        text = _TAG.sub(" ", text)
+    return text.replace("<", " ").replace(">", " ")
+
+
 def build_prompt(user_query: str) -> str:
     """
     Build the user prompt for the unified processor.
+
+    The query is user input: tags are stripped and it is written as one JSON string, so
+    quotes and line breaks in it cannot close the query or start a fake "Response:" line.
 
     Args:
         user_query: The user's query in Bulgarian or English
@@ -361,4 +381,4 @@ def build_prompt(user_query: str) -> str:
     Returns:
         Formatted user prompt
     """
-    return f'Query: "{user_query}"\nResponse:'
+    return f"Query: {json.dumps(strip_prompt_tags(user_query), ensure_ascii=False)}\nResponse:"

@@ -435,6 +435,28 @@ class TextValidator:
         "възстановяване",
     )
 
+    # Doses and prescription medicines must not come from the model: the chatbot points to
+    # OTC products and to the leaflet. This is the hard-coded backstop behind the prompt rules,
+    # so a manipulated prompt cannot switch it off. The prescription list is short on purpose:
+    # the words for "prescription" plus the classes a customer most often asks for.
+    _DOSAGE_ADVICE = re.compile(
+        r"\d+(?:[.,]\d+)?\s*(?:мг|mg|мл|ml|мкг|mcg|iu|таблетк\w*|капсул\w*|капк\w*|сашет\w*|лъжич\w*"
+        r"|tablets?|capsules?|drops)\b"
+        r"|\d+\s*(?:пъти|път)\s+(?:на\s+ден|дневно|на\s+денонощие)"
+        r"|(?:на\s+всеки|през)\s+\d+\s*час"
+        r"|по\s+(?:един|една|едно|два|две|три|половин\w*)\s+(?:таблетк\w*|капсул\w*|капк\w*|саше\w*|лъжич\w*)"
+        r"|\d+\s*times\s+(?:a|per)\s+day|(?:once|twice)\s+(?:a|per)\s+day|every\s+\d+\s+hours",
+        re.IGNORECASE,
+    )
+    _PRESCRIPTION_ADVICE = re.compile(
+        r"(?:по|с|със)\s+рецепта|рецептурн\w*|лекарско\s+предписание|prescription"
+        r"|антибиоти\w*|antibiotic\w*|амоксицилин\w*|азитромицин\w*|amoxicillin|azithromycin"
+        r"|кортикостероид\w*|corticosteroid\w*|преднизолон\w*|prednisolone"
+        r"|опиоид\w*|opioid\w*|кодеин\w*|codeine|трамадол\w*|tramadol|морфин\w*|morphine"
+        r"|бензодиазепин\w*|benzodiazepine\w*|диазепам\w*|diazepam|алпразолам\w*|alprazolam",
+        re.IGNORECASE,
+    )
+
     def __init__(self, translator=None):
         """
         Initialize TextValidator.
@@ -586,6 +608,17 @@ class TextValidator:
 
         return bg_count / total_alpha if total_alpha > 0 else 0.0
 
+    def gives_dosage_or_prescription_advice(self, text: str) -> bool:
+        """True if a model-written text states a dose or names a prescription medicine."""
+        if not text:
+            return False
+        return bool(self._DOSAGE_ADVICE.search(text) or self._PRESCRIPTION_ADVICE.search(text))
+
+    def remove_dosage_and_prescription_advice(self, text: str) -> str:
+        """Drop the sentences of a model-written text that state a dose or name a prescription medicine."""
+        sentences = re.split(r"(?<=[.!?])\s+", text or "")
+        return " ".join(s for s in sentences if not self.gives_dosage_or_prescription_advice(s))
+
     def is_valid_self_care_tip(self, tip: str) -> bool:
         """
         Filter garbage self-care tips from LLM/translation output.
@@ -597,6 +630,9 @@ class TextValidator:
             True if tip is valid, False if garbage
         """
         if not is_valid_text(tip, min_length=8):
+            return False
+
+        if self.gives_dosage_or_prescription_advice(tip):
             return False
 
         t = tip.lower().strip()

@@ -118,3 +118,33 @@ def test_shopping_question_still_gets_products(make_pipeline, sample_search_resu
     assert result.is_red_flag is False
     assert "## 🛒 Подходящи продукти" in result.response
     assert EMERGENCY not in result.response
+
+
+def test_model_text_with_doses_or_prescription_medicines_is_dropped(make_pipeline, sample_search_results):
+    """Review item 9: only the prompt kept the model from giving doses or naming prescription medicines."""
+    model_output = json.dumps(
+        {
+            "intent": {"is_pharmacy_related": True, "confidence": 0.9},
+            "safety": {"level": "safe", "detected_flags": [], "action": "proceed"},
+            "extracted": {"symptoms": ["sore throat"], "user_conditions": [], "query_translated": "sore throat"},
+            "recommendation": {
+                "treatment_category": "throat",
+                "explanation_bg": "Болката в гърлото често е вирусна. Вземайте ибупрофен 400 мг на всеки 4 часа.",
+                "self_care_tips_bg": ["Пийте амоксицилин 500 мг три пъти дневно", "Пийте топли течности и почивайте"],
+                "warnings_bg": ["Поискайте антибиотик, ако болката продължи", "Потърсете лекар при висока температура"],
+            },
+        },
+        ensure_ascii=False,
+    )
+    pipeline = make_pipeline(model_output=model_output, products=sample_search_results)
+
+    response = pipeline.process("От два дни ме дразни гърлото").response
+
+    for kept in (
+        "Болката в гърлото често е вирусна.",
+        "Пийте топли течности",
+        "Потърсете лекар при висока температура",
+    ):
+        assert kept in response
+    for dropped in ("400 мг", "амоксицилин", "антибиотик"):
+        assert dropped not in response.lower()

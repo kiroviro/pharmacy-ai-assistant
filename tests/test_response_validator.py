@@ -335,3 +335,32 @@ class TestGetTextValidator:
         v1 = get_text_validator()
         v2 = get_text_validator()
         assert v1 is v2
+
+
+@pytest.mark.parametrize(
+    ("text", "is_advice"),
+    [
+        ("Вземайте по 2 таблетки на всеки 4 часа.", True),
+        ("Ибупрофен 400 мг помага при болка.", True),
+        ("Приемайте сиропа 3 пъти дневно.", True),
+        ("По една капсула сутрин.", True),
+        ("Take 500 mg twice a day.", True),
+        ("Поискайте антибиотик от лекаря.", True),
+        ("Това лекарство се отпуска по рецепта.", True),
+        ("Подходящ е кортикостероиден крем.", True),
+        ("Пийте повече течности и почивайте.", False),
+        ("Потърсете лекар, ако температурата е над 39 градуса повече от 3 дни.", False),
+        ("Подходящи са продукти без рецепта с парацетамол.", False),
+        ("Прочетете листовката за дозировката.", False),
+    ],
+)
+def test_text_with_doses_or_prescription_medicines_is_found(text, is_advice):
+    assert TextValidator().gives_dosage_or_prescription_advice(text) is is_advice
+
+
+def test_only_the_sentences_with_advice_are_removed():
+    text = "Главоболието често е от напрежение. Вземайте по 2 таблетки на всеки 4 часа. Почивайте на тихо място."
+
+    cleaned = TextValidator().remove_dosage_and_prescription_advice(text)
+
+    assert cleaned == "Главоболието често е от напрежение. Почивайте на тихо място."

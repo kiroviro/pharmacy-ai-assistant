@@ -519,6 +519,7 @@ class Pipeline:
                     expl_text = translated
         if expl_text:
             filtered = self.text_validator.filter_garbage_sentences(expl_text)
+            filtered = self.text_validator.remove_dosage_and_prescription_advice(filtered)
             if filtered:
                 parts.append(self.text_validator.clean_english_leaks(filtered))
 
@@ -675,7 +676,9 @@ class Pipeline:
                     "металокерамика",
                 ]
             )
-            if not has_garbage:
+            if self.text_validator.gives_dosage_or_prescription_advice(w):
+                logger.warning("Dropped a triage warning with a dose or a prescription medicine")
+            elif not has_garbage:
                 items.append(w)
                 seen.add(w[:20])
             else:
