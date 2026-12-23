@@ -289,9 +289,10 @@ class Pipeline:
         )
 
         # Step 0: Hard-coded safety fast-path (ALWAYS runs - non-negotiable)
+        # Every red flag (emergency or urgent) stops here: no catalogue search, no products.
         fast_safety = self.safety_layer.check_safety(user_input)
-        if fast_safety.severity == "emergency":
-            logger.warning("Emergency detected by fast-path safety check")
+        if fast_safety.is_red_flag:
+            logger.warning("Red flag detected by fast-path safety check", extra={"severity": fast_safety.severity})
             return PipelineResult(
                 response=fast_safety.message,
                 is_medical=True,

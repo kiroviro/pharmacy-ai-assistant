@@ -80,23 +80,32 @@ def sample_search_results():
 
 
 @pytest.fixture
-def make_pipeline():
+def make_pipeline(monkeypatch):
     """
     Build a Pipeline with the real SafetyLayer and test doubles for everything
     that needs model weights, a vector index or the network.
 
-    The doubles are reachable as pipeline.product_store and pipeline.unified_processor.
+    model_result: the parsed result the unified processor returns, or
+    model_output: the raw text the model generates (parsed by the real UnifiedProcessor).
+    The product store double is reachable as pipeline.product_store.
     """
     from src.pipeline.orchestrator import Pipeline
+    from src.unified_processor import UnifiedProcessor
 
-    def build(model_result=None, products=()):
+    def build(model_result=None, products=(), model_output=None):
         store = MagicMock()
         store.collection.count.return_value = len(products)
         for search in (store.search, store.hybrid_search, store.search_by_category):
             search.return_value = list(products)
 
-        unified_processor = MagicMock()
-        unified_processor.process.return_value = model_result
+        if model_output is None:
+            unified_processor = MagicMock()
+            unified_processor.process.return_value = model_result
+        else:
+            monkeypatch.setattr("src.unified_processor.generate", lambda *args, **kwargs: model_output)
+            monkeypatch.setattr("src.unified_processor.make_sampler", lambda **kwargs: None)
+            unified_processor = UnifiedProcessor()
+            unified_processor._loaded = True
 
         translator = MagicMock()
         translator.translate_to_bulgarian.side_effect = lambda text: text
