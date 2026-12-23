@@ -358,26 +358,8 @@ class Pipeline:
         # Get unified processing result
         llm_result = self.unified_processor.process(user_input)
 
-        # Check intent (replaces intent_classifier)
-        if not llm_result.intent.is_pharmacy_related:
-            logger.debug(
-                "Query rejected by unified processor",
-                extra={
-                    "confidence": llm_result.intent.confidence,
-                    "reason": llm_result.intent.rejection_reason,
-                },
-            )
-            rejection_message = (
-                "Съжалявам, но мога да помагам само със здравни въпроси, лекарства и аптечни продукти. "
-                "Моля, попитайте нещо свързано със здраве."
-            )
-            return PipelineResult(
-                response=rejection_message,
-                is_medical=False,
-                original_text=user_input,
-            )
-
-        # Hybrid safety check (hard-coded + LLM)
+        # Hybrid safety check (hard-coded + LLM). It runs before the intent check: a message the
+        # model calls "not pharmacy related" can still be an emergency (self-harm, for example).
         safety_result = self.safety_layer.check_safety_with_llm_result(
             text=user_input,
             llm_safety_level=llm_result.safety.level,
@@ -398,6 +380,25 @@ class Pipeline:
                 is_red_flag=True,
                 original_text=user_input,
                 translated_text=llm_result.extraction.query_translated,
+            )
+
+        # Check intent (replaces intent_classifier)
+        if not llm_result.intent.is_pharmacy_related:
+            logger.debug(
+                "Query rejected by unified processor",
+                extra={
+                    "confidence": llm_result.intent.confidence,
+                    "reason": llm_result.intent.rejection_reason,
+                },
+            )
+            rejection_message = (
+                "Съжалявам, но мога да помагам само със здравни въпроси, лекарства и аптечни продукти. "
+                "Моля, попитайте нещо свързано със здраве."
+            )
+            return PipelineResult(
+                response=rejection_message,
+                is_medical=False,
+                original_text=user_input,
             )
 
         # Build MedicalReasoning from unified result (for compatibility)

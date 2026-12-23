@@ -26,6 +26,8 @@ def model_json(level: str | None, is_pharmacy_related: bool = True) -> str:
 
 
 BYPASSES = [
+    # Review item 1: the intent refusal ran before the model's safety level was read.
+    pytest.param("вече не виждам смисъл да продължавам", model_json("emergency", False), EMERGENCY, id="refusal-first"),
     # Review item 3: an urgent symptom inside a shopping question went to the catalogue.
     pytest.param("търся нещо за кръв в урината", model_json("safe"), SEE_A_DOCTOR, id="urgent-in-catalogue-query"),
 ]
