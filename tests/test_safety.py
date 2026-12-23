@@ -659,26 +659,6 @@ class TestLLMHybridSafety:
         assert not result.is_red_flag
 
 
-class TestHybridSafety:
-    """Tests for check_safety_hybrid (keywords + embeddings)."""
-
-    def test_hybrid_check_exists(self, safety_layer):
-        """Hybrid check method should exist."""
-        assert hasattr(safety_layer, "check_safety_hybrid")
-
-    def test_hybrid_check_emergency(self, safety_layer):
-        """Hybrid check should find emergency via keywords."""
-        # Note: We don't test actual embedding model, just that method works
-        result = safety_layer.check_safety_hybrid("болка в гърдите")
-        assert result.is_red_flag
-        assert result.severity == "emergency"
-
-    def test_hybrid_check_safe(self, safety_layer):
-        """Hybrid check should pass safe queries."""
-        result = safety_layer.check_safety_hybrid("имам настинка")
-        assert not result.is_red_flag
-
-
 class TestGlobalSafetyLayer:
     """Tests for global safety layer instance."""
 

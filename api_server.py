@@ -41,8 +41,7 @@ logger = get_logger("viapharma.api")
 # Thread pool for running blocking operations
 # Using 1 worker to serialize requests for memory safety
 # VALIDATED: MLX segfaults with concurrent inference (exit code 139)
-# Test: tests/load_test_concurrency.py - parallel execution causes immediate crash
-# For scaling: use horizontal pod replication, not threading (see MLX_CONCURRENCY_TEST_RESULTS.md)
+# For scaling: use horizontal pod replication, not threading
 executor = ThreadPoolExecutor(max_workers=1)
 
 # Rate limiting storage (simple in-memory implementation)
@@ -187,22 +186,8 @@ class HealthResponse(BaseModel):
 
 
 # =============================================================================
-# System Prompt and Hints
+# Hints
 # =============================================================================
-
-SYSTEM_PROMPT = """Вие сте ViaPharma Аптечен Асистент - виртуален фармацевтичен консултант за viapharma.us.
-
-Вашата роля:
-- Разбирате симптоми, описани на български език
-- Препоръчвате подходящи продукти без рецепта (OTC)
-- Давате информация за дозировка и предупреждения
-- Винаги напомняте, че не замествате консултация с лекар
-
-Важно:
-- Отговаряйте САМО на български език
-- При сериозни симптоми (болки в гърдите, затруднено дишане, силни главоболия) - насочвайте към лекар
-- Препоръчвайте САМО продукти без рецепта
-"""
 
 MODEL_HINTS = [
     "Имам главоболие и се чувствам уморен",

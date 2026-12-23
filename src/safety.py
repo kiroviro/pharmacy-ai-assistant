@@ -3,7 +3,7 @@ Safety Layer for detecting red-flag symptoms and enforcing OTC-only recommendati
 
 Uses a hybrid approach:
 - Fast keyword matching for known dangerous phrases
-- Semantic embedding matching for paraphrasing/typos/transliteration
+- The safety level reported by the LLM, for paraphrases the keywords miss
 - Unicode normalization to prevent bypass via lookalike characters
 """
 
@@ -12,7 +12,6 @@ import unicodedata
 from dataclasses import dataclass
 
 from src.logging_config import get_logger
-from src.safety_embeddings import get_embedding_safety_classifier
 
 logger = get_logger("viapharma.safety")
 
@@ -404,46 +403,6 @@ class SafetyLayer:
         return SafetyCheckResult(
             is_red_flag=False, severity="none", matched_symptoms=[], message="", should_refer_to_doctor=False
         )
-
-    # Severity rankings for comparing results
-    _SEVERITY_RANK = {"emergency": 4, "urgent": 3, "warning": 2, "none": 1, "safe": 1}
-
-    def check_safety_hybrid(self, text: str) -> SafetyCheckResult:
-        """
-        Hybrid safety check: fast keywords + semantic embeddings.
-
-        Applies unicode normalization and returns the most severe result from either method.
-        """
-        # Normalize before checking (check_safety also normalizes, but we need it for embedding too)
-        normalized_text = normalize_text_for_safety(text)
-        keyword_result = self.check_safety(normalized_text)
-
-        # If keywords found emergency/urgent, return immediately
-        if keyword_result.severity in ("emergency", "urgent"):
-            return keyword_result
-
-        # Run embedding check for semantic matching (use normalized text)
-        try:
-            embedding_classifier = get_embedding_safety_classifier()
-            embedding_result = embedding_classifier.classify(normalized_text)
-        except Exception as e:
-            logger.error(f"Embedding classifier failed: {e}")
-            return keyword_result
-
-        # Compare severities, take the more severe
-        keyword_rank = self._SEVERITY_RANK.get(keyword_result.severity, 0)
-        embedding_rank = self._SEVERITY_RANK.get(embedding_result.severity, 0)
-
-        if embedding_rank > keyword_rank:
-            return SafetyCheckResult(
-                is_red_flag=embedding_result.severity in ("emergency", "urgent"),
-                severity=embedding_result.severity,
-                matched_symptoms=[embedding_result.matched_phrase] if embedding_result.matched_phrase else [],
-                message=self._get_message_for_severity(embedding_result.severity),
-                should_refer_to_doctor=embedding_result.severity != "safe",
-            )
-
-        return keyword_result
 
     def check_safety_with_llm_result(
         self,

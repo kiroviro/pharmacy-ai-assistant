@@ -11,7 +11,6 @@ import time
 from src.config import get_settings
 from src.logging_config import get_logger
 from src.medical_model import MedicalReasoning, get_medical_model
-from src.medical_terms_validator import get_medical_validator
 from src.common.contraindications import (
     filter_by_contraindications,
 )
@@ -59,7 +58,6 @@ class Pipeline:
         self,
         # Dependency injection (backward compatible - defaults to singletons)
         safety_layer=None,
-        medical_validator=None,
         response_builder=None,
         product_store=None,
         medical_model=None,
@@ -74,7 +72,6 @@ class Pipeline:
         """Initialize the pipeline with dependency injection."""
         # Initialize dependencies (use provided or fall back to singletons)
         self.safety_layer = safety_layer or get_safety_layer()
-        self.medical_validator = medical_validator or get_medical_validator()
         self.response_builder = response_builder or ResponseBuilder()
 
         # Product store (can be provided or lazy loaded)

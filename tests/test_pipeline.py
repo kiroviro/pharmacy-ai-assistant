@@ -193,7 +193,6 @@ def mock_pipeline():
     """
     from src.pipeline.orchestrator import Pipeline
     from src.pipeline.response_builder import ResponseBuilder
-    from src.medical_terms_validator import MedicalTermsValidator
 
     # Create mock components
     mock_translator = MockTranslator()
@@ -216,17 +215,12 @@ def mock_pipeline():
 
     mock_unified_processor.process = mock_process
 
-    # Create mock medical validator
-    mock_validator = Mock(spec=MedicalTermsValidator)
-    mock_validator.validate_and_correct = Mock(return_value=("validated text", []))
-
     # Create real ResponseBuilder (it's simple and doesn't need heavy dependencies)
     response_builder = ResponseBuilder()
 
     # Inject dependencies directly - no patching needed!
     pipeline = Pipeline(
         safety_layer=mock_safety_layer,
-        medical_validator=mock_validator,
         response_builder=response_builder,
         product_store=mock_product_store,
         medical_model=mock_medical_model,
