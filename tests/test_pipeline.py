@@ -101,7 +101,6 @@ class MockProductStore:
                 "id": "prod_001",
                 "title": "Парацетамол 500mg",
                 "description": "Обезболяващо и антипиретик",
-                "price_bgn": 5.99,
                 "price_eur": 3.0,
                 "category": "pain_relief",
                 "is_otc": True,
@@ -114,7 +113,6 @@ class MockProductStore:
                 "id": "prod_002",
                 "title": "Ибупрофен 400mg",
                 "description": "Противовъзпалително средство",
-                "price_bgn": 7.99,
                 "price_eur": 4.0,
                 "category": "pain_relief",
                 "is_otc": True,
@@ -679,3 +677,15 @@ def test_template_answers_keep_their_products(make_pipeline, sample_search_resul
 
     assert section in response
     assert product_title in response
+
+
+@pytest.mark.parametrize(
+    ("query", "price"),
+    [("Имате ли витамини?", "💰 2.10 €"), ("Кое е по-силно - ибупрофен или парацетамол?", "- 3.40 €")],
+)
+def test_prices_carry_one_currency(make_pipeline, sample_search_results, query, price):
+    """Bulgaria uses the euro since 01.01.2026: prices are shown in EUR, with no amount in leva."""
+    response = make_pipeline(products=sample_search_results).process(query).response
+
+    assert price in response
+    assert " лв" not in response

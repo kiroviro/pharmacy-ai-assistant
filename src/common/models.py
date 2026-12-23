@@ -23,8 +23,7 @@ class Product:
     url_handle: str = ""  # URL slug for product link
 
     # Pricing
-    price_bgn: float = 0.0  # Price in лв
-    price_eur: float = 0.0  # Price in €
+    price_eur: float = 0.0  # Price in € (the only currency since 01.01.2026)
 
     # Product details
     description: str = ""  # Описание
@@ -61,7 +60,6 @@ class Product:
             category=data.get("category", ""),
             tags=data.get("tags", ""),
             url_handle=data.get("url_handle", ""),
-            price_bgn=float(data.get("price_bgn", 0)),
             price_eur=float(data.get("price_eur", 0)),
             description=data.get("description", ""),
             composition=data.get("composition", ""),
@@ -91,7 +89,7 @@ class Product:
             lines.append(f"![{self.title}]({self.image_url})")
 
         # Price and brand
-        price_line = f"💰 {self.price_bgn:.2f} лв ({self.price_eur:.2f} €)"
+        price_line = f"💰 {self.price_eur:.2f} €"
         if self.brand:
             price_line += f"  •  🏷️ {self.brand}"
         lines.append(price_line)

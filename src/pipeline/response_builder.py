@@ -493,7 +493,7 @@ class ResponseBuilder:
             if products:
                 lines.append(f"\n**Налични продукти с {display_name}:**")
                 for i, p in enumerate(products[:2], 1):
-                    price_str = f"{p.price_bgn:.2f} лв" if p.price_bgn else "N/A"
+                    price_str = f"{p.price_eur:.2f} €" if p.price_eur else "N/A"
                     url = p.product_url or "#"
                     lines.append(f"{i}. [{p.title}]({url}) - {price_str}")
             else:

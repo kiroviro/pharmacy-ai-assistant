@@ -31,7 +31,6 @@ def sample_products():
             brand="BrandA",
             composition="Paracetamol 500mg",
             description="Pain relief",
-            price_bgn=5.00,
             price_eur=2.50,
         ),
         # ... more manual construction
@@ -70,14 +69,7 @@ from tests.contracts.product_matching_contract import assert_product_list_valid
 def sample_products():
     """Using builders - clear and concise."""
     return [
-        (
-            ProductBuilder()
-            .with_id("1")
-            .with_title("Парацетамол 500 мг")
-            .with_brand("BrandA")
-            .with_price(5.00, 2.50)
-            .build()
-        ),
+        (ProductBuilder().with_id("1").with_title("Парацетамол 500 мг").with_brand("BrandA").with_price(2.50).build()),
         # ... clearer, fluent API
     ]
 
@@ -117,7 +109,6 @@ Poor candidates:
 product = Product(
     id="1",
     title="Paracetamol 500mg",
-    price_bgn=5.00,
     price_eur=2.50,
     composition="Paracetamol 500mg",
     # ... 10 more fields

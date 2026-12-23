@@ -29,7 +29,6 @@ def sample_products():
             title="Парацетамол 500 мг",
             composition="Paracetamol 500mg",
             description="Pain relief",
-            price_bgn=5.00,
             price_eur=2.50,
         ),
         Product(
@@ -37,7 +36,6 @@ def sample_products():
             title="Ибупрофен 400 мг",
             composition="Ibuprofen 400mg",
             description="Anti-inflammatory",
-            price_bgn=8.00,
             price_eur=4.00,
         ),
         Product(
@@ -45,7 +43,6 @@ def sample_products():
             title="Колдрекс",
             composition="Paracetamol 500mg + Phenylephrine 5mg + Caffeine 25mg",
             description="Combination cold/flu product",
-            price_bgn=12.00,
             price_eur=6.00,
         ),
     ]
@@ -186,7 +183,6 @@ class TestExtractIngredientsFromProducts:
                 title="Парацетамол А",
                 composition="Paracetamol 500mg",
                 description="Product A",
-                price_bgn=5.00,
                 price_eur=2.50,
             ),
             Product(
@@ -194,7 +190,6 @@ class TestExtractIngredientsFromProducts:
                 title="Парацетамол Б",
                 composition="Paracetamol 500mg",
                 description="Product B",
-                price_bgn=6.00,
                 price_eur=3.00,
             ),
         ]
@@ -247,7 +242,6 @@ class TestBuildIngredientsSection:
                 title="Unknown Product",
                 composition="Unknown ingredient",
                 description="Product with unknown ingredient",
-                price_bgn=5.00,
                 price_eur=2.50,
             ),
         ]
@@ -295,7 +289,6 @@ class TestShouldShowComboNote:
                 title="Грипекс",
                 composition="Paracetamol 500mg",
                 description="Cold and flu",
-                price_bgn=10.00,
                 price_eur=5.00,
             ),
         ]
@@ -310,7 +303,6 @@ class TestShouldShowComboNote:
                 title="Парацетамол",
                 composition="Paracetamol 500mg",
                 description="Pain relief",
-                price_bgn=5.00,
                 price_eur=2.50,
             ),
         ]

@@ -90,7 +90,7 @@ class ProductBuilder:
         >>> product = (ProductBuilder()
         ...     .with_id("1")
         ...     .with_title("Paracetamol 500mg")
-        ...     .with_price(5.00, 2.50)
+        ...     .with_price(2.50)
         ...     .build())
     """
 
@@ -102,7 +102,6 @@ class ProductBuilder:
         self._category = ""
         self._tags = ""
         self._url_handle = ""
-        self._price_bgn = 0.0
         self._price_eur = 0.0
         self._description = ""
         self._composition = ""
@@ -130,10 +129,9 @@ class ProductBuilder:
         self._brand = brand
         return self
 
-    def with_price(self, bgn: float, eur: float = None) -> "ProductBuilder":
-        """Set product price."""
-        self._price_bgn = bgn
-        self._price_eur = eur if eur is not None else bgn / 2.0
+    def with_price(self, eur: float) -> "ProductBuilder":
+        """Set product price in EUR."""
+        self._price_eur = eur
         return self
 
     def with_description(self, description: str) -> "ProductBuilder":
@@ -186,7 +184,6 @@ class ProductBuilder:
             category=self._category,
             tags=self._tags,
             url_handle=self._url_handle,
-            price_bgn=self._price_bgn,
             price_eur=self._price_eur,
             description=self._description,
             composition=self._composition,

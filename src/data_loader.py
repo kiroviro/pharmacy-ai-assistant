@@ -27,7 +27,6 @@ class ParsedProduct:
     url_handle: str
 
     # Pricing
-    price_bgn: float
     price_eur: float
     compare_at_price: float | None = None
 
@@ -75,7 +74,6 @@ class ParsedProduct:
             "barcode": self.barcode,
             "title": self.title,
             "url_handle": self.url_handle,
-            "price_bgn": self.price_bgn,
             "price_eur": self.price_eur,
             "brand": self.brand,
             "manufacturer": self.manufacturer,
@@ -171,7 +169,6 @@ def load_products(csv_path: str | None = None) -> list[ParsedProduct]:
                     barcode=barcode,
                     title=title,
                     url_handle=_str(row.get("url_handle")),
-                    price_bgn=_float(row.get("price_bgn")),
                     price_eur=_float(row.get("price_eur")),
                     brand=_str(row.get("brand")),
                     manufacturer=_str(row.get("manufacturer")),
@@ -206,7 +203,7 @@ if __name__ == "__main__":
         p = products[0]
         print(f"Title: {p.title}")
         print(f"Brand: {p.brand}")
-        print(f"Price: {p.price_bgn} лв / {p.price_eur} €")
+        print(f"Price: {p.price_eur} €")
         print(f"Category: {p.category}")
         print(f"Description: {p.description[:200]}...")
         print(f"Composition: {p.composition[:200]}..." if p.composition else "Composition: N/A")

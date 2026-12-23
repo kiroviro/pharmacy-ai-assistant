@@ -37,7 +37,7 @@ def sample_products():
             .with_title("Панадол за деца сироп 120 мг/5 мл")
             .with_description("Болкоуспокояващо за деца")
             .with_composition("Paracetamol 120mg/5ml")
-            .with_price(8.00, 4.00)
+            .with_price(4.00)
             .for_children()
             .build()
         ),
@@ -48,7 +48,7 @@ def sample_products():
             .with_title("Ибупрофен 400 мг таблетки")
             .with_description("Болкоуспокояващо за възрастни")
             .with_composition("Ibuprofen 400mg")
-            .with_price(10.00, 5.00)
+            .with_price(5.00)
             .build()
         ),
         # General use product
@@ -58,7 +58,7 @@ def sample_products():
             .with_title("Парацетамол 500 мг")
             .with_description("Болкоуспокояващо")
             .with_composition("Paracetamol 500mg")
-            .with_price(6.00, 3.00)
+            .with_price(3.00)
             .build()
         ),
         # Baby product
@@ -68,7 +68,7 @@ def sample_products():
             .with_title("Нурофен бейби суспензия")
             .with_description("За бебета и деца")
             .with_composition("Ibuprofen 100mg/5ml")
-            .with_price(12.00, 6.00)
+            .with_price(6.00)
             .for_children()
             .build()
         ),
@@ -79,7 +79,7 @@ def sample_products():
             .with_title("Комбиномед за възрастни")
             .with_description("Комбиниран препарат над 18 години")
             .with_composition("Paracetamol + Caffeine")
-            .with_price(15.00, 7.50)
+            .with_price(7.50)
             .build()
         ),
     ]
@@ -228,7 +228,7 @@ class TestFilterBySeverityContract:
                 .with_title("Хомеопатично средство")
                 .with_description("Хомеопатия")
                 .with_composition("Homeopathic dilution")
-                .with_price(20.00, 10.00)
+                .with_price(10.00)
                 .build()
             ),
             (
@@ -237,7 +237,7 @@ class TestFilterBySeverityContract:
                 .with_title("Парацетамол 500 мг")
                 .with_description("Болкоуспокояващо")
                 .with_composition("Paracetamol 500mg")
-                .with_price(6.00, 3.00)
+                .with_price(3.00)
                 .build()
             ),
         ]
@@ -265,7 +265,7 @@ class TestFilterBySeverityContract:
                 .with_id("2")
                 .with_title("Multi-symptom Cold Relief")
                 .with_composition("Paracetamol + Caffeine + Phenylephrine")
-                .with_price(12.00, 6.00)
+                .with_price(6.00)
                 .build()
             ),
         ]

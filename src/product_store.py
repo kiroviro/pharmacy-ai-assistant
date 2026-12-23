@@ -861,7 +861,7 @@ if __name__ == "__main__":
     for i, product in enumerate(results, 1):
         print(f"\n{i}. {product['title']}")
         print(f"   Brand: {product['brand']}")
-        print(f"   Price: {product['price_bgn']} лв / {product['price_eur']} €")
+        print(f"   Price: {product['price_eur']} €")
         print(f"   Score: {product['score']:.3f}")
         if product.get("description"):
             print(f"   {product['description'][:100]}...")

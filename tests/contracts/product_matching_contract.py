@@ -69,7 +69,7 @@ def verify_product_list_contract(products: list[Product]) -> bool:
             return False
         if not hasattr(product, "title"):
             return False
-        if not hasattr(product, "price_bgn"):
+        if not hasattr(product, "price_eur"):
             return False
 
     return True
@@ -97,7 +97,7 @@ def assert_product_list_valid(products: list[Product], context: str = "", max_co
     for i, product in enumerate(products):
         assert hasattr(product, "id"), f"{prefix}Product {i} missing 'id'"
         assert hasattr(product, "title"), f"{prefix}Product {i} missing 'title'"
-        assert hasattr(product, "price_bgn"), f"{prefix}Product {i} missing 'price_bgn'"
+        assert hasattr(product, "price_eur"), f"{prefix}Product {i} missing 'price_eur'"
 
         # Title should not be empty
         assert product.title, f"{prefix}Product {i} has empty title"

@@ -34,7 +34,6 @@ class TestProductToDisplayString:
             id="p1",
             title="Нурофен 200mg",
             url_handle="nurofen-200",
-            price_bgn=5.99,
             price_eur=3.05,
             description="Обезболяващо и жаропонижаващо.",
             image_url="https://example.com/nurofen.jpg",
@@ -51,7 +50,6 @@ class TestProductToDisplayString:
             id="p1",
             title="Парацетамол 500mg",
             url_handle="paracetamol-500",
-            price_bgn=4.99,
             price_eur=2.54,
             description="Обезболяващо.",
             image_url="",
@@ -66,7 +64,6 @@ class TestProductToDisplayString:
             id="p1",
             title="Ибупрофен",
             url_handle="ibuprofen",
-            price_bgn=6.99,
             price_eur=3.56,
             image_url="   \n  ",
         )

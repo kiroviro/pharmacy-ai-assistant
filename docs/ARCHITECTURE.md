@@ -159,7 +159,7 @@ Inspired by Perplexity's finance widget architecture:
 - **Note**: BG→EN query translation was removed — unified processor handles it
 
 ### Step 6: Response Formatting (`src/pipeline/response_builder.py`)
-- Product recommendations with prices (BGN and EUR)
+- Product recommendations with prices in EUR
 - Active ingredient display
 - Safety disclaimers based on symptom severity
 - Standard disclaimer always shown

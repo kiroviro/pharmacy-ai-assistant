@@ -78,7 +78,7 @@ product = (
     ProductBuilder()
     .with_id("1")
     .with_title("Paracetamol 500mg")
-    .with_price(bgn=5.00, eur=2.50)
+    .with_price(2.50)
     .with_composition("Paracetamol 500mg")
     .for_children()  # Mark as child-appropriate
     .build()

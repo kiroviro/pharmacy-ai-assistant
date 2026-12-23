@@ -69,7 +69,7 @@ def sample_products():
             .with_brand("BrandA")
             .with_composition("Paracetamol 500mg")
             .with_description("Pain relief")
-            .with_price(5.00, 2.50)
+            .with_price(2.50)
             .build()
         ),
         (
@@ -79,7 +79,7 @@ def sample_products():
             .with_brand("BrandB")
             .with_composition("Ibuprofen 400mg")
             .with_description("Anti-inflammatory")
-            .with_price(8.00, 4.00)
+            .with_price(4.00)
             .build()
         ),
         (
@@ -89,7 +89,7 @@ def sample_products():
             .with_brand("BrandC")
             .with_composition("Paracetamol 250mg")
             .with_description("For children")
-            .with_price(4.00, 2.00)
+            .with_price(2.00)
             .for_children()
             .build()
         ),
@@ -100,7 +100,7 @@ def sample_products():
             .with_brand("BrandD")
             .with_composition("Ascorbic acid 1000mg")
             .with_description("Vitamin supplement")
-            .with_price(12.00, 6.00)
+            .with_price(6.00)
             .build()
         ),
     ]
