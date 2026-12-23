@@ -280,9 +280,14 @@ async def lifespan(app: FastAPI):
     # Cleanup
     logger.info("Shutting down...")
     executor.shutdown(wait=True)  # Wait for pending tasks to complete
-    gc.collect()
+    _free_inference_memory()
+
+
+def _free_inference_memory() -> None:
+    """Collect garbage and release the MLX buffer cache."""
     try:
-        mx.metal.clear_cache()
+        gc.collect()
+        mx.clear_cache()
     except Exception as e:
         logger.debug(f"MLX cache cleanup failed: {e}")
 
@@ -391,11 +396,7 @@ async def memory_cleanup_middleware(request: Request, call_next):
     if "/chat/completions" in request.url.path:
         now = time.time()
         if now - _last_gc_time > _GC_INTERVAL_SECONDS:
-            try:
-                gc.collect()
-                mx.metal.clear_cache()
-            except Exception as e:
-                logger.debug(f"MLX cache cleanup failed: {e}")
+            _free_inference_memory()
             _last_gc_time = now
 
     return response

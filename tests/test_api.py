@@ -410,6 +410,15 @@ class TestChatProtection:
         assert server.metrics_store["requests_failed"] == 1
 
 
+def test_memory_cleanup_avoids_the_deprecated_call(server):
+    """mx.metal.clear_cache() is deprecated in MLX; mx.clear_cache() replaces it."""
+    with patch.object(server, "mx") as array_library:
+        server._free_inference_memory()
+
+    array_library.clear_cache.assert_called_once_with()
+    array_library.metal.clear_cache.assert_not_called()
+
+
 class TestCORS:
     """Tests for CORS configuration."""
 
