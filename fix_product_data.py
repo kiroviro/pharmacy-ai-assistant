@@ -20,15 +20,15 @@ def fix_csv_file(input_path: Path, output_path: Path):
     fixed_skus = 0
     sku_counter = defaultdict(int)
 
-    with open(input_path, 'r', encoding='utf-8') as infile:
+    with open(input_path, "r", encoding="utf-8") as infile:
         reader = csv.DictReader(infile)
         fieldnames = reader.fieldnames
 
         # Read all rows
         rows = []
         for row in reader:
-            title = row.get('Title', '').strip()
-            price = row.get('Price', '').strip()
+            title = row.get("Title", "").strip()
+            price = row.get("Price", "").strip()
 
             # Skip rows without title AND price (orphaned variants)
             if not title and not price:
@@ -36,17 +36,17 @@ def fix_csv_file(input_path: Path, output_path: Path):
                 continue
 
             # Fix duplicate SKUs by appending counter
-            sku = row.get('SKU', '').strip()
+            sku = row.get("SKU", "").strip()
             if sku:
                 sku_counter[sku] += 1
                 if sku_counter[sku] > 1:
-                    row['SKU'] = f"{sku}-{sku_counter[sku]}"
+                    row["SKU"] = f"{sku}-{sku_counter[sku]}"
                     fixed_skus += 1
 
             rows.append(row)
 
     # Write fixed data
-    with open(output_path, 'w', encoding='utf-8', newline='') as outfile:
+    with open(output_path, "w", encoding="utf-8", newline="") as outfile:
         writer = csv.DictWriter(outfile, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
@@ -56,11 +56,11 @@ def fix_csv_file(input_path: Path, output_path: Path):
 
 def main():
     """Fix all product CSV files."""
-    output_dir = Path('output')
-    fixed_dir = output_dir / 'fixed'
+    output_dir = Path("output")
+    fixed_dir = output_dir / "fixed"
     fixed_dir.mkdir(exist_ok=True)
 
-    csv_files = sorted(output_dir.glob('products_*.csv'))
+    csv_files = sorted(output_dir.glob("products_*.csv"))
 
     if not csv_files:
         print("❌ No product CSV files found")
@@ -89,5 +89,5 @@ def main():
     print("=" * 70)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

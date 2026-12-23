@@ -148,15 +148,13 @@ class TestE2EPerformance:
         within pytest's timeout and response is substantial.
         """
         import time
+
         start = time.time()
         result = pipeline.process("боли ме главата")
         elapsed_ms = (time.time() - start) * 1000
 
         # Should complete within reasonable time (30s max)
-        assert elapsed_ms < 30000, (
-            f"Processing too slow: {elapsed_ms:.0f}ms\n"
-            "Possible performance regression"
-        )
+        assert elapsed_ms < 30000, f"Processing too slow: {elapsed_ms:.0f}ms\nPossible performance regression"
 
         # Response should be complete (indicates no timeout)
         assert len(result.response) > 1000, "Response too short, possible timeout"
@@ -176,11 +174,8 @@ class TestE2EAPISmoke:
 
         response = requests.post(
             "http://localhost:8000/v1/chat/completions",
-            json={
-                "model": "viapharma-assistant",
-                "messages": [{"role": "user", "content": "боли ме главата"}]
-            },
-            timeout=90
+            json={"model": "viapharma-assistant", "messages": [{"role": "user", "content": "боли ме главата"}]},
+            timeout=90,
         )
 
         assert response.status_code == 200, f"API returned {response.status_code}"

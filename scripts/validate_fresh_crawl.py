@@ -59,10 +59,12 @@ def main():
     sample = random.sample(products, min(30, len(products)))
 
     session = requests.Session()
-    session.headers.update({
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
-        "Accept-Language": "bg-BG,bg;q=0.9",
-    })
+    session.headers.update(
+        {
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+            "Accept-Language": "bg-BG,bg;q=0.9",
+        }
+    )
 
     matches = 0
     mismatches = []
@@ -95,20 +97,22 @@ def main():
                 matches += 1
                 status = "✓ MATCH"
             else:
-                mismatches.append({
-                    "title": title,
-                    "handle": handle,
-                    "crawl": crawl_price,
-                    "live": live_bgn,
-                    "diff": diff,
-                    "diff_pct": diff_pct,
-                })
+                mismatches.append(
+                    {
+                        "title": title,
+                        "handle": handle,
+                        "crawl": crawl_price,
+                        "live": live_bgn,
+                        "diff": diff,
+                        "diff_pct": diff_pct,
+                    }
+                )
                 status = f"✗ MISMATCH: crawl={crawl_price:.2f}, live={live_bgn:.2f} ({diff_pct:+.1f}%)"
         else:
             errors += 1
             status = "ERROR: no price"
 
-        print(f"[{i+1:2}/{len(sample)}] {title:<40} {status}")
+        print(f"[{i + 1:2}/{len(sample)}] {title:<40} {status}")
         time.sleep(0.5)
 
     # Summary
@@ -119,9 +123,9 @@ def main():
     print("SUMMARY")
     print("=" * 80)
     print(f"Total checked:    {total}")
-    print(f"Matches:          {matches} ({matches/total*100:.1f}%)")
-    print(f"Mismatches:       {mismatch_count} ({mismatch_count/total*100:.1f}%)")
-    print(f"Errors:           {errors} ({errors/total*100:.1f}%)")
+    print(f"Matches:          {matches} ({matches / total * 100:.1f}%)")
+    print(f"Mismatches:       {mismatch_count} ({mismatch_count / total * 100:.1f}%)")
+    print(f"Errors:           {errors} ({errors / total * 100:.1f}%)")
 
     if mismatches:
         print("\nTOP MISMATCHES:")

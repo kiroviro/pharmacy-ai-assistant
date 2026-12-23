@@ -86,11 +86,13 @@ class TestHybridSearch:
         mock_results = {
             "ids": [["1", "2", "3"]],
             "documents": [["Product with парацетамол", "Ибупрофен продукт", "Друг продукт"]],
-            "metadatas": [[
-                {"title": "Парацетамол 500мг", "is_otc": True},
-                {"title": "Ибупрофен", "is_otc": True},
-                {"title": "Витамин C", "is_otc": True},
-            ]],
+            "metadatas": [
+                [
+                    {"title": "Парацетамол 500мг", "is_otc": True},
+                    {"title": "Ибупрофен", "is_otc": True},
+                    {"title": "Витамин C", "is_otc": True},
+                ]
+            ],
             "distances": [[0.3, 0.4, 0.5]],  # Lower = more similar
         }
         mock_store._collection.query.return_value = mock_results
@@ -143,10 +145,12 @@ class TestCategoryAwareSearch:
         mock_results = {
             "ids": [["1", "2"]],
             "documents": [["температура продукт", "друг продукт"]],
-            "metadatas": [[
-                {"title": "температура Парацетамол", "is_otc": True},  # Keyword in title
-                {"title": "Витамини", "is_otc": True},
-            ]],
+            "metadatas": [
+                [
+                    {"title": "температура Парацетамол", "is_otc": True},  # Keyword in title
+                    {"title": "Витамини", "is_otc": True},
+                ]
+            ],
             "distances": [[0.4, 0.4]],  # Same base distance
         }
         mock_store._collection.query.return_value = mock_results
@@ -173,16 +177,20 @@ class TestHomeopathyFiltering:
         """Test that homeopathic products get score penalty when ingredients specified."""
         mock_results = {
             "ids": [["1", "2", "3"]],
-            "documents": [[
-                "Обикновен парацетамол",
-                "Хомеопатичен препарат 5 CH",
-                "Ибупрофен таблетки",
-            ]],
-            "metadatas": [[
-                {"title": "Парацетамол", "is_otc": True, "composition": "парацетамол 500mg"},
-                {"title": "Homeopathic remedy", "is_otc": True, "composition": "homeopathic 5 CH"},
-                {"title": "Ибупрофен", "is_otc": True, "composition": "ибупрофен 400mg"},
-            ]],
+            "documents": [
+                [
+                    "Обикновен парацетамол",
+                    "Хомеопатичен препарат 5 CH",
+                    "Ибупрофен таблетки",
+                ]
+            ],
+            "metadatas": [
+                [
+                    {"title": "Парацетамол", "is_otc": True, "composition": "парацетамол 500mg"},
+                    {"title": "Homeopathic remedy", "is_otc": True, "composition": "homeopathic 5 CH"},
+                    {"title": "Ибупрофен", "is_otc": True, "composition": "ибупрофен 400mg"},
+                ]
+            ],
             "distances": [[0.3, 0.3, 0.3]],  # Same base distance
         }
         mock_store._collection.query.return_value = mock_results
@@ -269,12 +277,10 @@ class TestAsyncSearch:
     async def test_async_search_calls_sync_search(self, mock_store):
         """Test that async search wrapper calls synchronous search."""
         # hybrid_search returns list[dict], not raw ChromaDB format
-        mock_results = [
-            {"id": "1", "title": "Test", "is_otc": True, "score": 0.7}
-        ]
+        mock_results = [{"id": "1", "title": "Test", "is_otc": True, "score": 0.7}]
 
         # Mock the hybrid_search method to return list format
-        with patch.object(mock_store, 'hybrid_search', return_value=mock_results) as mock_search:
+        with patch.object(mock_store, "hybrid_search", return_value=mock_results) as mock_search:
             results = await mock_store.hybrid_search_async("test query", n_results=5)
 
             # Should have called synchronous search
@@ -297,11 +303,13 @@ class TestProductRelevanceRanking:
         mock_results = {
             "ids": [["1", "2", "3"]],
             "documents": [["prod 1", "prod 2", "prod 3"]],
-            "metadatas": [[
-                {"title": "P1", "is_otc": True},
-                {"title": "P2", "is_otc": True},
-                {"title": "P3", "is_otc": True},
-            ]],
+            "metadatas": [
+                [
+                    {"title": "P1", "is_otc": True},
+                    {"title": "P2", "is_otc": True},
+                    {"title": "P3", "is_otc": True},
+                ]
+            ],
             "distances": [[0.5, 0.2, 0.4]],  # Unsorted (scores: 0.5, 0.8, 0.6)
         }
         mock_store._collection.query.return_value = mock_results
@@ -328,11 +336,13 @@ class TestOTCFiltering:
         mock_results = {
             "ids": [["1", "2", "3"]],
             "documents": [["prod 1", "prod 2", "prod 3"]],
-            "metadatas": [[
-                {"title": "OTC Product", "is_otc": True},
-                {"title": "Prescription Drug", "is_otc": False},
-                {"title": "Another OTC", "is_otc": True},
-            ]],
+            "metadatas": [
+                [
+                    {"title": "OTC Product", "is_otc": True},
+                    {"title": "Prescription Drug", "is_otc": False},
+                    {"title": "Another OTC", "is_otc": True},
+                ]
+            ],
             "distances": [[0.2, 0.3, 0.4]],
         }
         mock_store._collection.query.return_value = mock_results

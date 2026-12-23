@@ -472,12 +472,7 @@ class MedicalModel:
         # This is thread-safe and works in async context
         try:
             future = _inference_executor.submit(
-                self._run_inference,
-                symptoms,
-                max_tokens,
-                temperature,
-                system_prompt,
-                cache_key
+                self._run_inference, symptoms, max_tokens, temperature, system_prompt, cache_key
             )
             result = future.result(timeout=timeout_seconds)
             return result
@@ -485,7 +480,7 @@ class MedicalModel:
         except FuturesTimeoutError:
             logger.warning(
                 f"MedGemma inference timeout after {timeout_seconds}s, using fallback reasoning",
-                extra={"query_preview": symptoms[:50], "timeout": timeout_seconds}
+                extra={"query_preview": symptoms[:50], "timeout": timeout_seconds},
             )
             # Return simple fallback reasoning instead of failing
             return self._get_fallback_reasoning(symptoms)
@@ -495,12 +490,7 @@ class MedicalModel:
             return self._get_fallback_reasoning(symptoms)
 
     def _run_inference(
-        self,
-        symptoms: str,
-        max_tokens: int,
-        temperature: float,
-        system_prompt: str,
-        cache_key: str
+        self, symptoms: str, max_tokens: int, temperature: float, system_prompt: str, cache_key: str
     ) -> MedicalReasoning:
         """
         Run the actual inference (called in thread pool for timeout protection).
@@ -998,7 +988,9 @@ def get_medical_model(
     if any(p is not None for p in [model_path, cache_size, use_bulgarian]) or not use_singleton:
         model_path = model_path or os.environ.get("MEDGEMMA_MODEL_PATH", settings.medgemma_model_path)
         use_bulgarian = use_bulgarian if use_bulgarian is not None else settings.generate_bulgarian_directly
-        return MedicalModel(model_path=model_path, cache_size=cache_size or REASONING_CACHE_SIZE, use_bulgarian=use_bulgarian)
+        return MedicalModel(
+            model_path=model_path, cache_size=cache_size or REASONING_CACHE_SIZE, use_bulgarian=use_bulgarian
+        )
 
     # Otherwise use singleton pattern
     if _medical_model is None:

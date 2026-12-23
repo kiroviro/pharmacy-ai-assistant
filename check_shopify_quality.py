@@ -16,6 +16,7 @@ from dataclasses import dataclass
 @dataclass
 class QualityMetrics:
     """Quality metrics for product data."""
+
     total_products: int = 0
     total_variants: int = 0
 
@@ -65,21 +66,21 @@ def check_file_quality(csv_path: Path) -> QualityMetrics:
     """Check quality of a single CSV file."""
     metrics = QualityMetrics()
 
-    with open(csv_path, 'r', encoding='utf-8') as f:
+    with open(csv_path, "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
 
         for row in reader:
             # Count products vs variants
-            if row.get('Title'):
+            if row.get("Title"):
                 metrics.total_products += 1
             metrics.total_variants += 1
 
             # Check critical fields
-            title = row.get('Title', '').strip()
+            title = row.get("Title", "").strip()
             if not title:
                 metrics.missing_title += 1
 
-            price = row.get('Price', '').strip()
+            price = row.get("Price", "").strip()
             if not price:
                 metrics.missing_price += 1
             else:
@@ -88,7 +89,7 @@ def check_file_quality(csv_path: Path) -> QualityMetrics:
                 except ValueError:
                     metrics.invalid_price += 1
 
-            sku = row.get('SKU', '').strip()
+            sku = row.get("SKU", "").strip()
             if not sku:
                 metrics.missing_sku += 1
             else:
@@ -97,7 +98,7 @@ def check_file_quality(csv_path: Path) -> QualityMetrics:
                 metrics.skus_seen.add(sku)
 
             # Barcode validation
-            barcode = row.get('Barcode', '').strip()
+            barcode = row.get("Barcode", "").strip()
             if not barcode:
                 metrics.no_barcode += 1
             elif is_valid_ean13(barcode):
@@ -109,10 +110,10 @@ def check_file_quality(csv_path: Path) -> QualityMetrics:
                 metrics.invalid_barcode += 1
 
             # Image checks
-            image_url = row.get('Product image URL', '').strip()
+            image_url = row.get("Product image URL", "").strip()
             if not image_url:
                 metrics.missing_image += 1
-            elif 'placeholder' in image_url.lower() or 'default' in image_url.lower():
+            elif "placeholder" in image_url.lower() or "default" in image_url.lower():
                 metrics.placeholder_image += 1
 
     return metrics
@@ -224,10 +225,10 @@ def print_report(metrics: QualityMetrics, file_name: str):
 
 def main():
     """Check all product CSV files."""
-    output_dir = Path('output')
+    output_dir = Path("output")
 
     # Check all products_*.csv files
-    csv_files = sorted(output_dir.glob('products_*.csv'))
+    csv_files = sorted(output_dir.glob("products_*.csv"))
 
     if not csv_files:
         print("❌ No product CSV files found in output/ directory")
@@ -258,5 +259,5 @@ def main():
         sys.exit(1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

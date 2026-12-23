@@ -65,16 +65,19 @@ def test_retrieve_with_category(sample_products):
 from tests.contracts import ProductBuilder, simple_medical_reasoning
 from tests.contracts.product_matching_contract import assert_product_list_valid
 
+
 @pytest.fixture
 def sample_products():
     """Using builders - clear and concise."""
     return [
-        (ProductBuilder()
-         .with_id("1")
-         .with_title("Парацетамол 500 мг")
-         .with_brand("BrandA")
-         .with_price(5.00, 2.50)
-         .build()),
+        (
+            ProductBuilder()
+            .with_id("1")
+            .with_title("Парацетамол 500 мг")
+            .with_brand("BrandA")
+            .with_price(5.00, 2.50)
+            .build()
+        ),
         # ... clearer, fluent API
     ]
 
@@ -132,12 +135,14 @@ Or with builder:
 ```python
 from tests.contracts import ProductBuilder
 
-product = (ProductBuilder()
+product = (
+    ProductBuilder()
     .with_id("1")
     .with_title("Paracetamol 500mg")
     .with_price(5.00)
     .for_children()  # Semantic helper
-    .build())
+    .build()
+)
 ```
 
 ### Step 3: Replace Assertions with Contract Validation
@@ -172,6 +177,7 @@ def test_single_symptom():
     reasoning = MedicalReasoning(...)  # Verbose
     # ... test logic
 
+
 def test_multiple_symptoms():
     reasoning = MedicalReasoning(...)  # Duplicated
     # ... test logic
@@ -181,13 +187,16 @@ def test_multiple_symptoms():
 ```python
 from tests.contracts.product_matching_contract import ProductMatchingTestScenarios
 
+
 def test_scenario_simple_symptom():
     scenario = ProductMatchingTestScenarios.simple_symptom_scenario()
 
-    reasoning = (MedicalReasoningBuilder()
+    reasoning = (
+        MedicalReasoningBuilder()
         .with_symptoms(scenario["medical_reasoning"]["symptoms"])
         .with_treatment_type(scenario["medical_reasoning"]["treatment_type"])
-        .build())
+        .build()
+    )
 
     results = matcher.retrieve_candidates(reasoning)
 

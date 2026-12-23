@@ -63,42 +63,47 @@ class MockMedicalModel:
 def sample_products():
     """Create sample products using builders."""
     return [
-        (ProductBuilder()
-         .with_id("1")
-         .with_title("Парацетамол 500 мг")
-         .with_brand("BrandA")
-         .with_composition("Paracetamol 500mg")
-         .with_description("Pain relief")
-         .with_price(5.00, 2.50)
-         .build()),
-
-        (ProductBuilder()
-         .with_id("2")
-         .with_title("Ибупрофен 400 мг")
-         .with_brand("BrandB")
-         .with_composition("Ibuprofen 400mg")
-         .with_description("Anti-inflammatory")
-         .with_price(8.00, 4.00)
-         .build()),
-
-        (ProductBuilder()
-         .with_id("3")
-         .with_title("Парацетамол 250 мг")
-         .with_brand("BrandC")
-         .with_composition("Paracetamol 250mg")
-         .with_description("For children")
-         .with_price(4.00, 2.00)
-         .for_children()
-         .build()),
-
-        (ProductBuilder()
-         .with_id("4")
-         .with_title("Витамин C")
-         .with_brand("BrandD")
-         .with_composition("Ascorbic acid 1000mg")
-         .with_description("Vitamin supplement")
-         .with_price(12.00, 6.00)
-         .build()),
+        (
+            ProductBuilder()
+            .with_id("1")
+            .with_title("Парацетамол 500 мг")
+            .with_brand("BrandA")
+            .with_composition("Paracetamol 500mg")
+            .with_description("Pain relief")
+            .with_price(5.00, 2.50)
+            .build()
+        ),
+        (
+            ProductBuilder()
+            .with_id("2")
+            .with_title("Ибупрофен 400 мг")
+            .with_brand("BrandB")
+            .with_composition("Ibuprofen 400mg")
+            .with_description("Anti-inflammatory")
+            .with_price(8.00, 4.00)
+            .build()
+        ),
+        (
+            ProductBuilder()
+            .with_id("3")
+            .with_title("Парацетамол 250 мг")
+            .with_brand("BrandC")
+            .with_composition("Paracetamol 250mg")
+            .with_description("For children")
+            .with_price(4.00, 2.00)
+            .for_children()
+            .build()
+        ),
+        (
+            ProductBuilder()
+            .with_id("4")
+            .with_title("Витамин C")
+            .with_brand("BrandD")
+            .with_composition("Ascorbic acid 1000mg")
+            .with_description("Vitamin supplement")
+            .with_price(12.00, 6.00)
+            .build()
+        ),
     ]
 
 
@@ -116,10 +121,7 @@ class TestRetrieveCandidatesContract:
         matcher = ProductMatcher(product_store=mock_store)
 
         # Use builder for medical reasoning
-        reasoning = (MedicalReasoningBuilder()
-                     .with_symptoms(["headache"])
-                     .with_treatment_type("analgesics")
-                     .build())
+        reasoning = MedicalReasoningBuilder().with_symptoms(["headache"]).with_treatment_type("analgesics").build()
 
         results = matcher.retrieve_candidates(reasoning, "headache", top_k=10)
 
@@ -157,11 +159,13 @@ class TestRetrieveCandidatesContract:
         scenario = ProductMatchingTestScenarios.simple_symptom_scenario()
 
         # Build reasoning from scenario
-        reasoning = (MedicalReasoningBuilder()
-                     .with_symptoms(scenario["medical_reasoning"]["symptoms"])
-                     .with_treatment_type(scenario["medical_reasoning"]["treatment_type"])
-                     .with_likely_cause(scenario["medical_reasoning"]["likely_cause"])
-                     .build())
+        reasoning = (
+            MedicalReasoningBuilder()
+            .with_symptoms(scenario["medical_reasoning"]["symptoms"])
+            .with_treatment_type(scenario["medical_reasoning"]["treatment_type"])
+            .with_likely_cause(scenario["medical_reasoning"]["likely_cause"])
+            .build()
+        )
 
         results = matcher.retrieve_candidates(reasoning)
 
@@ -236,8 +240,9 @@ class TestPharmacologicalRerankContract:
         # Contract: reranking should preserve count (may reorder)
         assert len(reranked) == len(sample_products), "Reranking should not drop products"
         # Check that all original products are present (order may change)
-        assert all(any(p.id == orig.id for p in reranked) for orig in sample_products), \
+        assert all(any(p.id == orig.id for p in reranked) for orig in sample_products), (
             "Reranking should preserve all products"
+        )
 
     def test_empty_list_returns_empty(self):
         """Test empty input behavior (contract)."""
@@ -344,11 +349,13 @@ class TestProductMatcherIntegrationContract:
         matcher = ProductMatcher(product_store=mock_store, medical_model=mock_model)
 
         # Use builder for input
-        reasoning = (MedicalReasoningBuilder()
-                     .with_symptoms(["headache", "fever"])
-                     .with_treatment_type("analgesics")
-                     .with_likely_cause("common cold")
-                     .build())
+        reasoning = (
+            MedicalReasoningBuilder()
+            .with_symptoms(["headache", "fever"])
+            .with_treatment_type("analgesics")
+            .with_likely_cause("common cold")
+            .build()
+        )
 
         # Stage 1: Retrieve
         candidates = matcher.retrieve_candidates(reasoning, "headache", top_k=10)

@@ -65,6 +65,7 @@ metrics_store = {
 # Input Validation
 # =============================================================================
 
+
 def validate_message(message: str) -> str:
     """Validate and sanitize user message, raising HTTPException if invalid."""
     if not message:
@@ -74,18 +75,16 @@ def validate_message(message: str) -> str:
 
     if len(message) < settings.min_message_length:
         raise HTTPException(
-            status_code=400,
-            detail=f"Съобщението е твърде кратко (мин. {settings.min_message_length} символа)"
+            status_code=400, detail=f"Съобщението е твърде кратко (мин. {settings.min_message_length} символа)"
         )
 
     if len(message) > settings.max_message_length:
         raise HTTPException(
-            status_code=400,
-            detail=f"Съобщението е твърде дълго (макс. {settings.max_message_length} символа)"
+            status_code=400, detail=f"Съобщението е твърде дълго (макс. {settings.max_message_length} символа)"
         )
 
     # Strip control characters (keep newlines and tabs)
-    return ''.join(char for char in message if char.isprintable() or char in '\n\t')
+    return "".join(char for char in message if char.isprintable() or char in "\n\t")
 
 
 def check_rate_limit(client_ip: str) -> bool:
@@ -100,7 +99,9 @@ def check_rate_limit(client_ip: str) -> bool:
 
     # Periodic eviction of stale IPs to prevent unbounded memory growth
     if now - _rate_limit_last_eviction > _RATE_LIMIT_EVICTION_INTERVAL:
-        stale_ips = [ip for ip, timestamps in rate_limit_store.items() if not timestamps or timestamps[-1] < window_start]
+        stale_ips = [
+            ip for ip, timestamps in rate_limit_store.items() if not timestamps or timestamps[-1] < window_start
+        ]
         for ip in stale_ips:
             del rate_limit_store[ip]
         _rate_limit_last_eviction = now
@@ -300,18 +301,18 @@ async def request_middleware(request: Request, call_next):
     # Check rate limit for chat endpoints
     if is_chat and not check_rate_limit(client_ip):
         logger.warning("Rate limit exceeded", extra={"client_ip": client_ip})
-        return JSONResponse(
-            status_code=429,
-            content={"detail": "Твърде много заявки. Моля, изчакайте минута."}
-        )
+        return JSONResponse(status_code=429, content={"detail": "Твърде много заявки. Моля, изчакайте минута."})
 
     if settings.enable_request_logging:
-        logger.info("Request started", extra={
-            "method": request.method,
-            "path": request.url.path,
-            "client_ip": client_ip,
-            "request_id": request_id
-        })
+        logger.info(
+            "Request started",
+            extra={
+                "method": request.method,
+                "path": request.url.path,
+                "client_ip": client_ip,
+                "request_id": request_id,
+            },
+        )
 
     response = await call_next(request)
     duration_ms = (time.time() - start_time) * 1000
@@ -320,13 +321,16 @@ async def request_middleware(request: Request, call_next):
         metrics_store["total_latency_ms"] += duration_ms
 
     if settings.enable_request_logging:
-        logger.info("Request completed", extra={
-            "method": request.method,
-            "path": request.url.path,
-            "status_code": response.status_code,
-            "duration_ms": round(duration_ms, 2),
-            "request_id": request_id
-        })
+        logger.info(
+            "Request completed",
+            extra={
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": response.status_code,
+                "duration_ms": round(duration_ms, 2),
+                "request_id": request_id,
+            },
+        )
 
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Response-Time"] = f"{duration_ms:.2f}ms"
@@ -367,12 +371,7 @@ async def memory_cleanup_middleware(request: Request, call_next):
 @app.get("/")
 async def root():
     """Basic health check endpoint."""
-    return {
-        "status": "ok",
-        "service": "ViaPharma Аптечен Асистент",
-        "description": MODEL_DESCRIPTION,
-        "language": "bg"
-    }
+    return {"status": "ok", "service": "ViaPharma Аптечен Асистент", "description": MODEL_DESCRIPTION, "language": "bg"}
 
 
 @app.get("/health/live")
@@ -432,9 +431,7 @@ def _require_admin_auth(request: Request) -> None:
     if settings.reload_api_key is None:
         return  # No key configured — allow access (dev mode)
     auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer ") or not secrets.compare_digest(
-        auth_header[7:], settings.reload_api_key
-    ):
+    if not auth_header.startswith("Bearer ") or not secrets.compare_digest(auth_header[7:], settings.reload_api_key):
         raise HTTPException(status_code=401, detail="Invalid or missing Authorization header.")
 
 
@@ -550,24 +547,26 @@ async def get_metrics(req: Request):
     except Exception:
         products_count = 0
 
-    return JSONResponse(content={
-        "requests": {
-            "total": int(metrics_store["requests_total"]),
-            "success": int(metrics_store["requests_success"]),
-            "failed": int(metrics_store["requests_failed"]),
-            "medical": int(metrics_store["requests_medical"]),
-            "non_medical": int(metrics_store["requests_non_medical"]),
-            "red_flag": int(metrics_store["requests_red_flag"]),
-        },
-        "latency": {
-            "average_ms": round(float(avg_latency), 2),
-            "total_ms": round(float(metrics_store["total_latency_ms"]), 2),
-        },
-        "cache": cache_stats,
-        "products_count": int(products_count),
-        "uptime_seconds": round(time.time() - startup_time, 2) if startup_time else 0,
-        "rate_limit_ips_tracked": len(rate_limit_store),
-    })
+    return JSONResponse(
+        content={
+            "requests": {
+                "total": int(metrics_store["requests_total"]),
+                "success": int(metrics_store["requests_success"]),
+                "failed": int(metrics_store["requests_failed"]),
+                "medical": int(metrics_store["requests_medical"]),
+                "non_medical": int(metrics_store["requests_non_medical"]),
+                "red_flag": int(metrics_store["requests_red_flag"]),
+            },
+            "latency": {
+                "average_ms": round(float(avg_latency), 2),
+                "total_ms": round(float(metrics_store["total_latency_ms"]), 2),
+            },
+            "cache": cache_stats,
+            "products_count": int(products_count),
+            "uptime_seconds": round(time.time() - startup_time, 2) if startup_time else 0,
+            "rate_limit_ips_tracked": len(rate_limit_store),
+        }
+    )
 
 
 def _log_cache_performance(cache_name: str, stats: dict) -> None:
@@ -587,8 +586,8 @@ def _log_cache_performance(cache_name: str, stats: dict) -> None:
                 "hits": hits,
                 "misses": misses,
                 "size": size,
-                "efficiency": "good" if hit_rate >= 50 else "poor" if hit_rate < 30 else "moderate"
-            }
+                "efficiency": "good" if hit_rate >= 50 else "poor" if hit_rate < 30 else "moderate",
+            },
         )
 
 
@@ -597,7 +596,7 @@ def _get_cache_stats(pipeline) -> dict:
     result = {}
 
     # Translator cache stats
-    if pipeline._translator is not None and hasattr(pipeline._translator, 'get_cache_stats'):
+    if pipeline._translator is not None and hasattr(pipeline._translator, "get_cache_stats"):
         try:
             stats = pipeline._translator.get_cache_stats()
             # Verify it's a real dict (not a Mock)
@@ -612,7 +611,7 @@ def _get_cache_stats(pipeline) -> dict:
             pass
 
     # Medical model (MedGemma) cache stats
-    if pipeline._medical_model is not None and hasattr(pipeline._medical_model, 'get_cache_stats'):
+    if pipeline._medical_model is not None and hasattr(pipeline._medical_model, "get_cache_stats"):
         try:
             stats = pipeline._medical_model.get_cache_stats()
             # Verify it's a real dict (not a Mock)
@@ -622,7 +621,11 @@ def _get_cache_stats(pipeline) -> dict:
             pass
 
     # Unified processor cache stats
-    if hasattr(pipeline, '_unified_processor') and pipeline._unified_processor is not None and hasattr(pipeline._unified_processor, 'get_cache_stats'):
+    if (
+        hasattr(pipeline, "_unified_processor")
+        and pipeline._unified_processor is not None
+        and hasattr(pipeline._unified_processor, "get_cache_stats")
+    ):
         try:
             stats = pipeline._unified_processor.get_cache_stats()
             # Verify it's a real dict (not a Mock)
@@ -661,7 +664,7 @@ async def prometheus_metrics():
         "",
         "# HELP viapharma_latency_total_ms Total latency in milliseconds",
         "# TYPE viapharma_latency_total_ms counter",
-        f'viapharma_latency_total_ms {metrics_store["total_latency_ms"]:.2f}',
+        f"viapharma_latency_total_ms {metrics_store['total_latency_ms']:.2f}",
         "",
         "# HELP viapharma_latency_avg_ms Average latency in milliseconds",
         "# TYPE viapharma_latency_avg_ms gauge",
@@ -672,7 +675,7 @@ async def prometheus_metrics():
         if metrics_store["requests_total"] > 0
         else 0.0
     )
-    lines.append(f'viapharma_latency_avg_ms {avg_latency:.2f}')
+    lines.append(f"viapharma_latency_avg_ms {avg_latency:.2f}")
     lines.append("")
 
     # Products count
@@ -681,48 +684,58 @@ async def prometheus_metrics():
     except Exception:
         products_count = 0
 
-    lines.extend([
-        "# HELP viapharma_products_total Total products in catalog",
-        "# TYPE viapharma_products_total gauge",
-        f'viapharma_products_total {products_count}',
-        "",
-    ])
+    lines.extend(
+        [
+            "# HELP viapharma_products_total Total products in catalog",
+            "# TYPE viapharma_products_total gauge",
+            f"viapharma_products_total {products_count}",
+            "",
+        ]
+    )
 
     # Cache metrics - Medical reasoning
-    if pipeline._medical_model is not None and hasattr(pipeline._medical_model, 'get_cache_stats'):
+    if pipeline._medical_model is not None and hasattr(pipeline._medical_model, "get_cache_stats"):
         try:
             cache_stats = pipeline._medical_model.get_cache_stats()
-            lines.extend([
-                "# HELP viapharma_cache_size Current cache size",
-                "# TYPE viapharma_cache_size gauge",
-                f'viapharma_cache_size{{cache="medical_reasoning"}} {cache_stats["size"]}',
-                "",
-                "# HELP viapharma_cache_hits_total Cache hits",
-                "# TYPE viapharma_cache_hits_total counter",
-                f'viapharma_cache_hits_total{{cache="medical_reasoning"}} {cache_stats["hits"]}',
-                "",
-                "# HELP viapharma_cache_misses_total Cache misses",
-                "# TYPE viapharma_cache_misses_total counter",
-                f'viapharma_cache_misses_total{{cache="medical_reasoning"}} {cache_stats["misses"]}',
-                "",
-            ])
+            lines.extend(
+                [
+                    "# HELP viapharma_cache_size Current cache size",
+                    "# TYPE viapharma_cache_size gauge",
+                    f'viapharma_cache_size{{cache="medical_reasoning"}} {cache_stats["size"]}',
+                    "",
+                    "# HELP viapharma_cache_hits_total Cache hits",
+                    "# TYPE viapharma_cache_hits_total counter",
+                    f'viapharma_cache_hits_total{{cache="medical_reasoning"}} {cache_stats["hits"]}',
+                    "",
+                    "# HELP viapharma_cache_misses_total Cache misses",
+                    "# TYPE viapharma_cache_misses_total counter",
+                    f'viapharma_cache_misses_total{{cache="medical_reasoning"}} {cache_stats["misses"]}',
+                    "",
+                ]
+            )
         except Exception:
             pass
 
     # Uptime
-    lines.extend([
-        "# HELP viapharma_uptime_seconds Server uptime in seconds",
-        "# TYPE viapharma_uptime_seconds gauge",
-        f'viapharma_uptime_seconds {time.time() - startup_time:.2f}' if startup_time else 'viapharma_uptime_seconds 0',
-        "",
-    ])
+    lines.extend(
+        [
+            "# HELP viapharma_uptime_seconds Server uptime in seconds",
+            "# TYPE viapharma_uptime_seconds gauge",
+            f"viapharma_uptime_seconds {time.time() - startup_time:.2f}"
+            if startup_time
+            else "viapharma_uptime_seconds 0",
+            "",
+        ]
+    )
 
     # Rate limiting
-    lines.extend([
-        "# HELP viapharma_rate_limit_ips_tracked Number of IPs being rate limited",
-        "# TYPE viapharma_rate_limit_ips_tracked gauge",
-        f'viapharma_rate_limit_ips_tracked {len(rate_limit_store)}',
-    ])
+    lines.extend(
+        [
+            "# HELP viapharma_rate_limit_ips_tracked Number of IPs being rate limited",
+            "# TYPE viapharma_rate_limit_ips_tracked gauge",
+            f"viapharma_rate_limit_ips_tracked {len(rate_limit_store)}",
+        ]
+    )
 
     return PlainTextResponse(content="\n".join(lines), media_type="text/plain; charset=utf-8")
 
@@ -742,7 +755,7 @@ async def list_models():
                     "hints": MODEL_HINTS,
                     "language": "bg",
                     "category": "medical",
-                }
+                },
             )
         ]
     )
@@ -758,22 +771,23 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
         raise HTTPException(status_code=400, detail="Няма съобщение от потребителя")
 
     user_message = validate_message(user_message)
-    logger.info("Chat request", extra={
-        "model": request.model,
-        "message_length": len(user_message),
-        "stream": request.stream
-    })
+    logger.info(
+        "Chat request", extra={"model": request.model, "message_length": len(user_message), "stream": request.stream}
+    )
 
     if request.stream:
         return await _stream_response(user_message, request.model)
 
     result = await _process_with_timeout(user_message)
 
-    logger.debug("Pipeline result", extra={
-        "is_medical": result.is_medical,
-        "is_red_flag": result.is_red_flag,
-        "response_length": len(result.response)
-    })
+    logger.debug(
+        "Pipeline result",
+        extra={
+            "is_medical": result.is_medical,
+            "is_red_flag": result.is_red_flag,
+            "response_length": len(result.response),
+        },
+    )
 
     _update_metrics(result)
     _log_audit(user_message, result, get_client_ip(req))
@@ -794,25 +808,18 @@ async def _process_with_timeout(user_message: str):
     loop = asyncio.get_event_loop()
     try:
         return await asyncio.wait_for(
-            loop.run_in_executor(executor, _process_message, user_message),
-            timeout=settings.request_timeout_seconds
+            loop.run_in_executor(executor, _process_message, user_message), timeout=settings.request_timeout_seconds
         )
     except asyncio.TimeoutError:
         logger.error("Request timed out")
         metrics_store["requests_total"] += 1
         metrics_store["requests_failed"] += 1
-        raise HTTPException(
-            status_code=504,
-            detail="Заявката отне твърде дълго. Моля, опитайте отново."
-        )
+        raise HTTPException(status_code=504, detail="Заявката отне твърде дълго. Моля, опитайте отново.")
     except Exception as e:
         logger.error(f"Pipeline error: {e}", exc_info=True)
         metrics_store["requests_total"] += 1
         metrics_store["requests_failed"] += 1
-        raise HTTPException(
-            status_code=500,
-            detail="Вътрешна грешка при обработка. Проверете логовете на сървъра."
-        )
+        raise HTTPException(status_code=500, detail="Вътрешна грешка при обработка. Проверете логовете на сървъра.")
 
 
 def _update_metrics(result) -> None:
@@ -830,9 +837,9 @@ def _update_metrics(result) -> None:
 def _log_audit(user_message: str, result, client_ip: str) -> None:
     """Log medical query for compliance audit."""
     product_skus = []
-    if hasattr(result, 'selected_products') and result.selected_products:
+    if hasattr(result, "selected_products") and result.selected_products:
         for p in result.selected_products:
-            sku = getattr(p, 'id', None) or getattr(p, 'sku', None)
+            sku = getattr(p, "id", None) or getattr(p, "sku", None)
             if sku:
                 product_skus.append(str(sku))
 
@@ -884,8 +891,7 @@ async def _stream_response(user_message: str, model: str):
         loop = asyncio.get_event_loop()
         try:
             result = await asyncio.wait_for(
-                loop.run_in_executor(executor, _process_message, user_message),
-                timeout=settings.request_timeout_seconds
+                loop.run_in_executor(executor, _process_message, user_message), timeout=settings.request_timeout_seconds
             )
         except asyncio.TimeoutError:
             yield f"data: {json.dumps({'error': {'message': 'Заявката отне твърде дълго', 'type': 'timeout_error'}}, ensure_ascii=False)}\n\n"
@@ -927,9 +933,4 @@ async def _stream_response(user_message: str, model: str):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(
-        app,
-        host=settings.api_host,
-        port=settings.api_port,
-        log_level="warning"
-    )
+    uvicorn.run(app, host=settings.api_host, port=settings.api_port, log_level="warning")

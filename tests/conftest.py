@@ -195,5 +195,3 @@ def normal_medical_queries_en():
         "I have a rash",
         "I'm tired",
     ]
-
-

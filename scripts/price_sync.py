@@ -145,10 +145,12 @@ def sync_prices(
     errors = []
 
     session = requests.Session()
-    session.headers.update({
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-        "Accept-Language": "bg-BG,bg;q=0.9,en;q=0.8",
-    })
+    session.headers.update(
+        {
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+            "Accept-Language": "bg-BG,bg;q=0.9,en;q=0.8",
+        }
+    )
 
     total = len(products)
     timestamp = datetime.now().isoformat()
@@ -172,11 +174,13 @@ def sync_prices(
         new_price_eur, error = fetch_benu_price(url_handle, session)
 
         if error:
-            errors.append({
-                "url_handle": url_handle,
-                "title": title,
-                "error": error,
-            })
+            errors.append(
+                {
+                    "url_handle": url_handle,
+                    "title": title,
+                    "error": error,
+                }
+            )
         elif new_price_eur is not None:
             new_price_bgn = round(new_price_eur * EUR_TO_BGN, 2)
 
@@ -227,15 +231,31 @@ def save_updates_log(updates: list[PriceUpdate], output_path: str):
 
     with open(output_path, "w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow([
-            "timestamp", "url_handle", "sku", "title",
-            "old_price_bgn", "new_price_bgn", "difference_bgn", "difference_pct"
-        ])
+        writer.writerow(
+            [
+                "timestamp",
+                "url_handle",
+                "sku",
+                "title",
+                "old_price_bgn",
+                "new_price_bgn",
+                "difference_bgn",
+                "difference_pct",
+            ]
+        )
         for u in updates:
-            writer.writerow([
-                u.timestamp, u.url_handle, u.sku, u.title,
-                u.old_price_bgn, u.new_price_bgn, u.difference_bgn, u.difference_pct
-            ])
+            writer.writerow(
+                [
+                    u.timestamp,
+                    u.url_handle,
+                    u.sku,
+                    u.title,
+                    u.old_price_bgn,
+                    u.new_price_bgn,
+                    u.difference_bgn,
+                    u.difference_pct,
+                ]
+            )
 
 
 def generate_shopify_update_csv(updates: list[PriceUpdate], output_path: str):
@@ -281,16 +301,13 @@ def main():
         print(f"Loading mismatches from {args.mismatches}...")
         with open(args.mismatches, "r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
-            mismatch_handles = {
-                row["url_handle"]
-                for row in reader
-                if row.get("status") == "mismatch"
-            }
+            mismatch_handles = {row["url_handle"] for row in reader if row.get("status") == "mismatch"}
         products = [p for p in products if p.get("url_handle") in mismatch_handles]
         print(f"Found {len(products)} mismatched products to sync")
 
     elif args.sample:
         import random
+
         products = random.sample(products, min(args.sample, len(products)))
         print(f"Sampling {len(products)} products")
 
@@ -331,7 +348,9 @@ def main():
         print("\nTop 10 price changes:")
         for u in sorted(updates, key=lambda x: abs(x.difference_bgn), reverse=True)[:10]:
             direction = "↑" if u.difference_bgn > 0 else "↓"
-            print(f"  {direction} {u.title[:40]:<40} {u.old_price_bgn:>7.2f} → {u.new_price_bgn:>7.2f} ({u.difference_pct:+.1f}%)")
+            print(
+                f"  {direction} {u.title[:40]:<40} {u.old_price_bgn:>7.2f} → {u.new_price_bgn:>7.2f} ({u.difference_pct:+.1f}%)"
+            )
 
     # Save outputs
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -366,6 +385,7 @@ def main():
         # Backup original
         backup_path = f"{args.output_dir}/backup_{timestamp}.csv"
         import shutil
+
         shutil.copy(args.csv, backup_path)
         print(f"Backup saved to: {backup_path}")
 

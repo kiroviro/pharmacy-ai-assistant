@@ -32,51 +32,57 @@ def sample_products():
     """Create sample products using builders."""
     return [
         # Child product
-        (ProductBuilder()
-         .with_id("1")
-         .with_title("Панадол за деца сироп 120 мг/5 мл")
-         .with_description("Болкоуспокояващо за деца")
-         .with_composition("Paracetamol 120mg/5ml")
-         .with_price(8.00, 4.00)
-         .for_children()
-         .build()),
-
+        (
+            ProductBuilder()
+            .with_id("1")
+            .with_title("Панадол за деца сироп 120 мг/5 мл")
+            .with_description("Болкоуспокояващо за деца")
+            .with_composition("Paracetamol 120mg/5ml")
+            .with_price(8.00, 4.00)
+            .for_children()
+            .build()
+        ),
         # Adult product
-        (ProductBuilder()
-         .with_id("2")
-         .with_title("Ибупрофен 400 мг таблетки")
-         .with_description("Болкоуспокояващо за възрастни")
-         .with_composition("Ibuprofen 400mg")
-         .with_price(10.00, 5.00)
-         .build()),
-
+        (
+            ProductBuilder()
+            .with_id("2")
+            .with_title("Ибупрофен 400 мг таблетки")
+            .with_description("Болкоуспокояващо за възрастни")
+            .with_composition("Ibuprofen 400mg")
+            .with_price(10.00, 5.00)
+            .build()
+        ),
         # General use product
-        (ProductBuilder()
-         .with_id("3")
-         .with_title("Парацетамол 500 мг")
-         .with_description("Болкоуспокояващо")
-         .with_composition("Paracetamol 500mg")
-         .with_price(6.00, 3.00)
-         .build()),
-
+        (
+            ProductBuilder()
+            .with_id("3")
+            .with_title("Парацетамол 500 мг")
+            .with_description("Болкоуспокояващо")
+            .with_composition("Paracetamol 500mg")
+            .with_price(6.00, 3.00)
+            .build()
+        ),
         # Baby product
-        (ProductBuilder()
-         .with_id("4")
-         .with_title("Нурофен бейби суспензия")
-         .with_description("За бебета и деца")
-         .with_composition("Ibuprofen 100mg/5ml")
-         .with_price(12.00, 6.00)
-         .for_children()
-         .build()),
-
+        (
+            ProductBuilder()
+            .with_id("4")
+            .with_title("Нурофен бейби суспензия")
+            .with_description("За бебета и деца")
+            .with_composition("Ibuprofen 100mg/5ml")
+            .with_price(12.00, 6.00)
+            .for_children()
+            .build()
+        ),
         # Adult-only product
-        (ProductBuilder()
-         .with_id("5")
-         .with_title("Комбиномед за възрастни")
-         .with_description("Комбиниран препарат над 18 години")
-         .with_composition("Paracetamol + Caffeine")
-         .with_price(15.00, 7.50)
-         .build()),
+        (
+            ProductBuilder()
+            .with_id("5")
+            .with_title("Комбиномед за възрастни")
+            .with_description("Комбиниран препарат над 18 години")
+            .with_composition("Paracetamol + Caffeine")
+            .with_price(15.00, 7.50)
+            .build()
+        ),
     ]
 
 
@@ -95,8 +101,7 @@ class TestFilterByAgeAppropriatenessContract:
         filtered = validator.filter_by_age_appropriateness(sample_products, "дете с температура")
 
         # Verify contract compliance
-        assert_age_filtering_valid(sample_products, filtered, "дете с температура",
-                                   context="child query")
+        assert_age_filtering_valid(sample_products, filtered, "дете с температура", context="child query")
 
     def test_child_query_excludes_adult_only_products(self, sample_products):
         """Test that adult-only products are filtered for child queries (contract)."""
@@ -109,8 +114,7 @@ class TestFilterByAgeAppropriatenessContract:
 
         # Contract: adult-only products should be excluded
         titles = [p.title for p in filtered]
-        assert "Комбиномед за възрастни" not in titles, \
-            "Adult-only products should be filtered for child queries"
+        assert "Комбиномед за възрастни" not in titles, "Adult-only products should be filtered for child queries"
 
     def test_baby_query_returns_safe_products(self, sample_products):
         """Test baby query filtering returns safe products (contract)."""
@@ -119,8 +123,7 @@ class TestFilterByAgeAppropriatenessContract:
         filtered = validator.filter_by_age_appropriateness(sample_products, "температура при бебе")
 
         # Verify contract compliance
-        assert_age_filtering_valid(sample_products, filtered, "температура при бебе",
-                                   context="baby query")
+        assert_age_filtering_valid(sample_products, filtered, "температура при бебе", context="baby query")
         assert_no_unsafe_products(filtered, age_group="infant", context="baby query")
 
     def test_adult_query_no_filtering_applied(self, sample_products):
@@ -130,8 +133,7 @@ class TestFilterByAgeAppropriatenessContract:
         filtered = validator.filter_by_age_appropriateness(sample_products, "главоболие")
 
         # Contract: all products should be returned for adult queries
-        assert len(filtered) == len(sample_products), \
-            "Adult queries should not filter products"
+        assert len(filtered) == len(sample_products), "Adult queries should not filter products"
         assert_age_filtering_valid(sample_products, filtered, "главоболие")
 
     def test_empty_query_returns_all_products(self, sample_products):
@@ -141,8 +143,7 @@ class TestFilterByAgeAppropriatenessContract:
         filtered = validator.filter_by_age_appropriateness(sample_products, "")
 
         # Contract: empty query should return all products
-        assert len(filtered) == len(sample_products), \
-            "Empty query should not filter products"
+        assert len(filtered) == len(sample_products), "Empty query should not filter products"
 
     def test_filtering_all_returns_originals(self):
         """Test fallback behavior when all products filtered (contract)."""
@@ -198,8 +199,7 @@ class TestFilterBySeverityContract:
         filtered = validator.filter_by_severity(sample_products, symptom_count=1)
 
         # Verify contract compliance
-        assert_severity_filtering_valid(sample_products, filtered, symptom_count=1,
-                                       context="single symptom")
+        assert_severity_filtering_valid(sample_products, filtered, symptom_count=1, context="single symptom")
 
     def test_multiple_symptoms_respects_max_count(self, sample_products):
         """Test that multiple symptom filtering respects max count (contract)."""
@@ -208,8 +208,7 @@ class TestFilterBySeverityContract:
         filtered = validator.filter_by_severity(sample_products, symptom_count=3)
 
         # Verify contract compliance
-        assert_severity_filtering_valid(sample_products, filtered, symptom_count=3,
-                                       context="multiple symptoms")
+        assert_severity_filtering_valid(sample_products, filtered, symptom_count=3, context="multiple symptoms")
 
     def test_empty_products_returns_empty(self):
         """Test empty input behavior (contract)."""
@@ -226,21 +225,24 @@ class TestFilterBySeverityContract:
 
         # Create test products
         products = [
-            (ProductBuilder()
-             .with_id("1")
-             .with_title("Хомеопатично средство")
-             .with_description("Хомеопатия")
-             .with_composition("Homeopathic dilution")
-             .with_price(20.00, 10.00)
-             .build()),
-
-            (ProductBuilder()
-             .with_id("2")
-             .with_title("Парацетамол 500 мг")
-             .with_description("Болкоуспокояващо")
-             .with_composition("Paracetamol 500mg")
-             .with_price(6.00, 3.00)
-             .build()),
+            (
+                ProductBuilder()
+                .with_id("1")
+                .with_title("Хомеопатично средство")
+                .with_description("Хомеопатия")
+                .with_composition("Homeopathic dilution")
+                .with_price(20.00, 10.00)
+                .build()
+            ),
+            (
+                ProductBuilder()
+                .with_id("2")
+                .with_title("Парацетамол 500 мг")
+                .with_description("Болкоуспокояващо")
+                .with_composition("Paracetamol 500mg")
+                .with_price(6.00, 3.00)
+                .build()
+            ),
         ]
 
         filtered = validator.filter_by_severity(products, symptom_count=1)
@@ -250,8 +252,7 @@ class TestFilterBySeverityContract:
 
         # Contract: non-homeopathic should be prioritized
         if len(filtered) > 0:
-            assert "парацетамол" in filtered[0].title.lower(), \
-                "Non-homeopathic products should be prioritized"
+            assert "парацетамол" in filtered[0].title.lower(), "Non-homeopathic products should be prioritized"
 
     def test_scenario_simple_symptom(self):
         """Test using contract scenario for simple symptoms."""
@@ -262,19 +263,20 @@ class TestFilterBySeverityContract:
         # Build products
         products = [
             simple_product("1", "Paracetamol 500mg", price=6.00),
-            (ProductBuilder()
-             .with_id("2")
-             .with_title("Multi-symptom Cold Relief")
-             .with_composition("Paracetamol + Caffeine + Phenylephrine")
-             .with_price(12.00, 6.00)
-             .build()),
+            (
+                ProductBuilder()
+                .with_id("2")
+                .with_title("Multi-symptom Cold Relief")
+                .with_composition("Paracetamol + Caffeine + Phenylephrine")
+                .with_price(12.00, 6.00)
+                .build()
+            ),
         ]
 
         filtered = validator.filter_by_severity(products, symptom_count=scenario["symptom_count"])
 
         # Verify contract
-        assert_severity_filtering_valid(products, filtered,
-                                       symptom_count=scenario["symptom_count"])
+        assert_severity_filtering_valid(products, filtered, symptom_count=scenario["symptom_count"])
 
         # Verify scenario expectations
         assert len(filtered) <= scenario["expected_behavior"]["max_results"]
@@ -300,8 +302,7 @@ class TestQueryClassificationContract:
         ]
 
         for query in child_queries:
-            assert validator.is_child_related_query(query), \
-                f"Should detect '{query}' as child-related"
+            assert validator.is_child_related_query(query), f"Should detect '{query}' as child-related"
 
     def test_is_child_related_query_negative_cases(self):
         """Test that non-child queries are not flagged (contract behavior)."""
@@ -315,8 +316,7 @@ class TestQueryClassificationContract:
         ]
 
         for query in adult_queries:
-            assert not validator.is_child_related_query(query), \
-                f"Should not detect '{query}' as child-related"
+            assert not validator.is_child_related_query(query), f"Should not detect '{query}' as child-related"
 
     def test_is_safety_information_query_detects_safety_keywords(self):
         """Test safety information query detection (contract behavior)."""
@@ -330,8 +330,7 @@ class TestQueryClassificationContract:
         ]
 
         for query in safety_queries:
-            assert validator.is_safety_information_query(query), \
-                f"Should detect '{query}' as safety query"
+            assert validator.is_safety_information_query(query), f"Should detect '{query}' as safety query"
 
     def test_is_safety_information_query_negative_cases(self):
         """Test that regular queries are not flagged (contract behavior)."""
@@ -344,8 +343,7 @@ class TestQueryClassificationContract:
         ]
 
         for query in regular_queries:
-            assert not validator.is_safety_information_query(query), \
-                f"Should not detect '{query}' as safety query"
+            assert not validator.is_safety_information_query(query), f"Should not detect '{query}' as safety query"
 
     def test_is_chronic_disease_query_detects_chronic_conditions(self):
         """Test chronic disease query detection (contract behavior)."""
@@ -359,8 +357,7 @@ class TestQueryClassificationContract:
         ]
 
         for query in chronic_queries:
-            assert validator.is_chronic_disease_query(query), \
-                f"Should detect '{query}' as chronic disease query"
+            assert validator.is_chronic_disease_query(query), f"Should detect '{query}' as chronic disease query"
 
     def test_is_chronic_disease_query_negative_cases(self):
         """Test that acute conditions are not flagged (contract behavior)."""
@@ -373,8 +370,9 @@ class TestQueryClassificationContract:
         ]
 
         for query in acute_queries:
-            assert not validator.is_chronic_disease_query(query), \
+            assert not validator.is_chronic_disease_query(query), (
                 f"Should not detect '{query}' as chronic disease query"
+            )
 
 
 # =========================================================================
@@ -414,8 +412,9 @@ class TestDisclaimersContract:
 
         # Contract: should add disclaimer for chronic diseases
         assert len(result) > len(response), "Should add disclaimer"
-        assert "хронични заболявания" in result.lower() or "рецепта" in result.lower(), \
+        assert "хронични заболявания" in result.lower() or "рецепта" in result.lower(), (
             "Disclaimer should mention chronic diseases or prescriptions"
+        )
 
     def test_add_chronic_disease_disclaimer_skips_if_doctor_mentioned(self):
         """Test that disclaimer skips if doctor already mentioned (contract)."""
@@ -425,8 +424,7 @@ class TestDisclaimersContract:
         result = validator.add_chronic_disease_disclaimer(response)
 
         # Contract: should not add duplicate disclaimer
-        assert result == response, \
-            "Should not add disclaimer if doctor already mentioned"
+        assert result == response, "Should not add disclaimer if doctor already mentioned"
 
     def test_add_chronic_disease_disclaimer_skips_if_emergency_mentioned(self):
         """Test that disclaimer skips if emergency mentioned (contract)."""
@@ -436,8 +434,7 @@ class TestDisclaimersContract:
         result = validator.add_chronic_disease_disclaimer(response)
 
         # Contract: should not add disclaimer if emergency already mentioned
-        assert result == response, \
-            "Should not add disclaimer if emergency already mentioned"
+        assert result == response, "Should not add disclaimer if emergency already mentioned"
 
 
 # =========================================================================
@@ -454,24 +451,22 @@ class TestSafetyValidatorIntegrationContract:
 
         # Stage 1: Detect child query
         query = "температура при дете 3 години"
-        assert validator.is_child_related_query(query), \
-            "Should detect child query"
+        assert validator.is_child_related_query(query), "Should detect child query"
 
         # Stage 2: Filter by age appropriateness
         age_filtered = validator.filter_by_age_appropriateness(sample_products, query)
 
         # Verify age filtering contract
-        assert_age_filtering_valid(sample_products, age_filtered, query,
-                                   context="child pipeline - age filter")
-        assert_no_unsafe_products(age_filtered, age_group="child",
-                                  context="child pipeline - safety check")
+        assert_age_filtering_valid(sample_products, age_filtered, query, context="child pipeline - age filter")
+        assert_no_unsafe_products(age_filtered, age_group="child", context="child pipeline - safety check")
 
         # Stage 3: Filter by severity
         final = validator.filter_by_severity(age_filtered, symptom_count=1)
 
         # Verify severity filtering contract
-        assert_severity_filtering_valid(age_filtered, final, symptom_count=1,
-                                       context="child pipeline - severity filter")
+        assert_severity_filtering_valid(
+            age_filtered, final, symptom_count=1, context="child pipeline - severity filter"
+        )
 
         # Stage 4: Add disclaimer
         response = "Препоръки за дете"
@@ -486,25 +481,21 @@ class TestSafetyValidatorIntegrationContract:
 
         # Stage 1: Detect chronic disease query
         query = "продукти за диабет"
-        assert validator.is_chronic_disease_query(query), \
-            "Should detect chronic disease query"
+        assert validator.is_chronic_disease_query(query), "Should detect chronic disease query"
 
         # Stage 2: Filter products by severity
         filtered = validator.filter_by_severity(sample_products, symptom_count=2)
 
         # Verify severity filtering contract
-        assert_severity_filtering_valid(sample_products, filtered, symptom_count=2,
-                                       context="chronic disease pipeline")
+        assert_severity_filtering_valid(sample_products, filtered, symptom_count=2, context="chronic disease pipeline")
 
         # Stage 3: Add chronic disease disclaimer
         response = "Препоръки за диабет"
         result = validator.add_chronic_disease_disclaimer(response)
 
         # Contract: disclaimer should be added
-        assert len(result) > len(response), \
-            "Should add disclaimer for chronic disease"
-        assert "хронични заболявания" in result.lower(), \
-            "Disclaimer should mention chronic diseases"
+        assert len(result) > len(response), "Should add disclaimer for chronic disease"
+        assert "хронични заболявания" in result.lower(), "Disclaimer should mention chronic diseases"
 
     def test_edge_case_empty_products_through_pipeline(self):
         """Test pipeline with empty products (contract edge case)."""
@@ -534,5 +525,4 @@ class TestSafetyValidatorIntegrationContract:
         filtered = validator.filter_by_age_appropriateness(adult_products, "дете с болка")
 
         # Contract: should return originals rather than empty
-        assert len(filtered) > 0, \
-            "Should return originals when all would be filtered (fallback behavior)"
+        assert len(filtered) > 0, "Should return originals when all would be filtered (fallback behavior)"

@@ -94,8 +94,7 @@ class Pipeline:
 
         # Product matcher (uses product_store and medical_model via properties)
         self.product_matcher = product_matcher or ProductMatcher(
-            product_store=self.product_store,
-            medical_model=self.medical_model
+            product_store=self.product_store, medical_model=self.medical_model
         )
 
         # Safety validator (handles age filtering, severity filtering, disclaimers)
@@ -441,13 +440,13 @@ class Pipeline:
 
         # Step 2: LLM-based refinement
         refined_products = self.product_matcher.refine_selection(
-            reranked_products, medical_reasoning, max_products=5  # Get extra for deduplication
+            reranked_products,
+            medical_reasoning,
+            max_products=5,  # Get extra for deduplication
         )
 
         # Step 3: Deduplicate by ingredient
-        selected_products = self.product_matcher.deduplicate_by_ingredient(
-            refined_products, max_products=3
-        )
+        selected_products = self.product_matcher.deduplicate_by_ingredient(refined_products, max_products=3)
 
         # Format response using unified result's Bulgarian translations
         final_response = self._format_response_from_unified(llm_result, selected_products, user_input)
@@ -577,7 +576,9 @@ class Pipeline:
         tips_bg = [
             t
             for t in tips_bg[:3]
-            if t and self.text_validator.calculate_bulgarian_ratio(t) >= 0.65 and self.text_validator.is_valid_self_care_tip(t)
+            if t
+            and self.text_validator.calculate_bulgarian_ratio(t) >= 0.65
+            and self.text_validator.is_valid_self_care_tip(t)
         ]
         if not tips_bg and reasoning.self_care_tips:
             for tip in reasoning.self_care_tips[:3]:

@@ -50,13 +50,13 @@ def verify_medical_reasoning_contract(reasoning: MedicalReasoning) -> bool:
         >>> assert verify_medical_reasoning_contract(reasoning)
     """
     # Required fields must exist
-    if not hasattr(reasoning, 'symptoms'):
+    if not hasattr(reasoning, "symptoms"):
         return False
-    if not hasattr(reasoning, 'likely_cause'):
+    if not hasattr(reasoning, "likely_cause"):
         return False
-    if not hasattr(reasoning, 'treatment_type'):
+    if not hasattr(reasoning, "treatment_type"):
         return False
-    if not hasattr(reasoning, 'warnings'):
+    if not hasattr(reasoning, "warnings"):
         return False
 
     # Type checking
@@ -92,23 +92,23 @@ def assert_medical_reasoning_valid(reasoning: MedicalReasoning, context: str = "
     """
     prefix = f"{context}: " if context else ""
 
-    assert hasattr(reasoning, 'symptoms'), f"{prefix}Missing 'symptoms' field"
+    assert hasattr(reasoning, "symptoms"), f"{prefix}Missing 'symptoms' field"
     assert isinstance(reasoning.symptoms, list), f"{prefix}'symptoms' must be a list"
 
-    assert hasattr(reasoning, 'likely_cause'), f"{prefix}Missing 'likely_cause' field"
+    assert hasattr(reasoning, "likely_cause"), f"{prefix}Missing 'likely_cause' field"
     assert isinstance(reasoning.likely_cause, str), f"{prefix}'likely_cause' must be a string"
 
-    assert hasattr(reasoning, 'treatment_type'), f"{prefix}Missing 'treatment_type' field"
+    assert hasattr(reasoning, "treatment_type"), f"{prefix}Missing 'treatment_type' field"
     assert isinstance(reasoning.treatment_type, str), f"{prefix}'treatment_type' must be a string"
 
-    assert hasattr(reasoning, 'warnings'), f"{prefix}Missing 'warnings' field"
+    assert hasattr(reasoning, "warnings"), f"{prefix}Missing 'warnings' field"
     assert isinstance(reasoning.warnings, list), f"{prefix}'warnings' must be a list"
 
     # Optional fields that may exist
-    if hasattr(reasoning, 'see_doctor'):
+    if hasattr(reasoning, "see_doctor"):
         assert isinstance(reasoning.see_doctor, bool), f"{prefix}'see_doctor' must be a boolean"
 
-    if hasattr(reasoning, 'user_conditions'):
+    if hasattr(reasoning, "user_conditions"):
         assert isinstance(reasoning.user_conditions, list), f"{prefix}'user_conditions' must be a list"
 
 
@@ -129,7 +129,7 @@ class MedicalReasoningTestScenarios:
             "constraints": {
                 "symptoms": lambda s: len(s) >= 1,
                 "treatment_type": lambda t: t in ["analgesics", "pain relief", ""] or True,
-            }
+            },
         }
 
     @staticmethod
@@ -141,7 +141,7 @@ class MedicalReasoningTestScenarios:
             "constraints": {
                 "symptoms": lambda s: len(s) >= 1,
                 "likely_cause": lambda c: c != "",  # Should identify cause
-            }
+            },
         }
 
     @staticmethod
@@ -153,7 +153,7 @@ class MedicalReasoningTestScenarios:
             "constraints": {
                 "see_doctor": lambda s: s is True,
                 "warnings": lambda w: len(w) > 0,
-            }
+            },
         }
 
     @staticmethod
@@ -164,5 +164,5 @@ class MedicalReasoningTestScenarios:
             "expected_fields": ["symptoms", "user_conditions"],
             "constraints": {
                 "user_conditions": lambda c: "child" in c or True,
-            }
+            },
         }

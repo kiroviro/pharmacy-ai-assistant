@@ -132,10 +132,12 @@ def compare_prices(
 
     results = []
     session = requests.Session()
-    session.headers.update({
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-        "Accept-Language": "bg-BG,bg;q=0.9,en;q=0.8",
-    })
+    session.headers.update(
+        {
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+            "Accept-Language": "bg-BG,bg;q=0.9,en;q=0.8",
+        }
+    )
 
     total = len(products)
     for i, product in enumerate(products):
@@ -157,16 +159,18 @@ def compare_prices(
 
         if error:
             status = "not_found" if "not found" in error.lower() else "error"
-            results.append(PriceComparison(
-                url_handle=url_handle,
-                title=title,
-                csv_price_bgn=csv_price_bgn,
-                csv_price_eur=csv_price_eur,
-                benu_price_eur=None,
-                benu_price_bgn=None,
-                status=status,
-                error_message=error,
-            ))
+            results.append(
+                PriceComparison(
+                    url_handle=url_handle,
+                    title=title,
+                    csv_price_bgn=csv_price_bgn,
+                    csv_price_eur=csv_price_eur,
+                    benu_price_eur=None,
+                    benu_price_bgn=None,
+                    status=status,
+                    error_message=error,
+                )
+            )
         else:
             # Compare prices (use BGN as primary comparison)
             diff_bgn = round(benu_bgn - csv_price_bgn, 2) if benu_bgn else None
@@ -176,17 +180,19 @@ def compare_prices(
             is_match = abs(diff_bgn or 0) <= max(0.50, csv_price_bgn * 0.02)
             status = "match" if is_match else "mismatch"
 
-            results.append(PriceComparison(
-                url_handle=url_handle,
-                title=title,
-                csv_price_bgn=csv_price_bgn,
-                csv_price_eur=csv_price_eur,
-                benu_price_eur=benu_eur,
-                benu_price_bgn=benu_bgn,
-                status=status,
-                difference_bgn=diff_bgn,
-                difference_pct=diff_pct,
-            ))
+            results.append(
+                PriceComparison(
+                    url_handle=url_handle,
+                    title=title,
+                    csv_price_bgn=csv_price_bgn,
+                    csv_price_eur=csv_price_eur,
+                    benu_price_eur=benu_eur,
+                    benu_price_bgn=benu_bgn,
+                    status=status,
+                    difference_bgn=diff_bgn,
+                    difference_pct=diff_pct,
+                )
+            )
 
         # Rate limiting
         if i < total - 1:
@@ -212,10 +218,10 @@ def generate_report(results: list[PriceComparison], output_path: str | None = No
         "SUMMARY",
         "-" * 40,
         f"Total products checked:  {total}",
-        f"Prices match:            {matches} ({matches/total*100:.1f}%)",
-        f"Price mismatches:        {len(mismatches)} ({len(mismatches)/total*100:.1f}%)",
-        f"Not found on benu.bg:    {not_found} ({not_found/total*100:.1f}%)",
-        f"Errors:                  {errors} ({errors/total*100:.1f}%)",
+        f"Prices match:            {matches} ({matches / total * 100:.1f}%)",
+        f"Price mismatches:        {len(mismatches)} ({len(mismatches) / total * 100:.1f}%)",
+        f"Not found on benu.bg:    {not_found} ({not_found / total * 100:.1f}%)",
+        f"Errors:                  {errors} ({errors / total * 100:.1f}%)",
         "",
     ]
 
@@ -223,10 +229,12 @@ def generate_report(results: list[PriceComparison], output_path: str | None = No
         # Sort by absolute difference
         mismatches.sort(key=lambda x: abs(x.difference_bgn or 0), reverse=True)
 
-        lines.extend([
-            "PRICE MISMATCHES (sorted by difference)",
-            "-" * 70,
-        ])
+        lines.extend(
+            [
+                "PRICE MISMATCHES (sorted by difference)",
+                "-" * 70,
+            ]
+        )
 
         for r in mismatches[:50]:  # Show top 50
             direction = "↑" if (r.difference_bgn or 0) > 0 else "↓"
@@ -256,19 +264,36 @@ def save_results_csv(results: list[PriceComparison], output_path: str):
 
     with open(output_path, "w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow([
-            "url_handle", "title", "csv_price_bgn", "csv_price_eur",
-            "benu_price_bgn", "benu_price_eur", "difference_bgn",
-            "difference_pct", "status", "error_message"
-        ])
+        writer.writerow(
+            [
+                "url_handle",
+                "title",
+                "csv_price_bgn",
+                "csv_price_eur",
+                "benu_price_bgn",
+                "benu_price_eur",
+                "difference_bgn",
+                "difference_pct",
+                "status",
+                "error_message",
+            ]
+        )
 
         for r in results:
-            writer.writerow([
-                r.url_handle, r.title, r.csv_price_bgn, r.csv_price_eur,
-                r.benu_price_bgn or "", r.benu_price_eur or "",
-                r.difference_bgn or "", r.difference_pct or "",
-                r.status, r.error_message or ""
-            ])
+            writer.writerow(
+                [
+                    r.url_handle,
+                    r.title,
+                    r.csv_price_bgn,
+                    r.csv_price_eur,
+                    r.benu_price_bgn or "",
+                    r.benu_price_eur or "",
+                    r.difference_bgn or "",
+                    r.difference_pct or "",
+                    r.status,
+                    r.error_message or "",
+                ]
+            )
 
 
 def main():
@@ -331,7 +356,7 @@ def main():
     # Return exit code based on mismatch rate
     mismatch_rate = sum(1 for r in results if r.status == "mismatch") / len(results)
     if mismatch_rate > 0.1:  # More than 10% mismatches
-        print(f"\nWARNING: {mismatch_rate*100:.1f}% price mismatch rate!")
+        print(f"\nWARNING: {mismatch_rate * 100:.1f}% price mismatch rate!")
         sys.exit(1)
 
 

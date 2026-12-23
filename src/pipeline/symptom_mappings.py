@@ -103,8 +103,16 @@ def extract_treatment_from_query(query: str) -> str:
 
     # Priority 1: GI symptoms (often misclassified as cold/flu by LLM)
     gi_keywords = [
-        "диария", "диарея", "diarrhea", "разстройство", "стомах",
-        "коремна болка", "повръщане", "гадене", "nausea", "vomiting"
+        "диария",
+        "диарея",
+        "diarrhea",
+        "разстройство",
+        "стомах",
+        "коремна болка",
+        "повръщане",
+        "гадене",
+        "nausea",
+        "vomiting",
     ]
     if any(kw in query_lower for kw in gi_keywords):
         return "antidiarrheal"
@@ -134,11 +142,7 @@ def get_symptom_keywords_for_treatment(treatment_type: str) -> list[str]:
     Returns:
         List of Bulgarian symptom keywords for this treatment
     """
-    return [
-        symptom
-        for symptom, treatment in BG_SYMPTOM_TO_TREATMENT.items()
-        if treatment == treatment_type
-    ]
+    return [symptom for symptom, treatment in BG_SYMPTOM_TO_TREATMENT.items() if treatment == treatment_type]
 
 
 def is_symptom_keyword(word: str) -> bool:

@@ -18,11 +18,7 @@ class SafetyCheckContract(Protocol):
     Tests written against this contract will remain valid even if implementation changes.
     """
 
-    def filter_by_age_appropriateness(
-        self,
-        products: list[Product],
-        original_query: str
-    ) -> list[Product]:
+    def filter_by_age_appropriateness(self, products: list[Product], original_query: str) -> list[Product]:
         """
         Filter products by age appropriateness.
 
@@ -35,11 +31,7 @@ class SafetyCheckContract(Protocol):
         """
         ...
 
-    def filter_by_severity(
-        self,
-        products: list[Product],
-        symptom_count: int
-    ) -> list[Product]:
+    def filter_by_severity(self, products: list[Product], symptom_count: int) -> list[Product]:
         """
         Filter products by symptom severity.
 
@@ -54,9 +46,7 @@ class SafetyCheckContract(Protocol):
 
 
 def verify_safety_filtering(
-    original_products: list[Product],
-    filtered_products: list[Product],
-    query: str = ""
+    original_products: list[Product], filtered_products: list[Product], query: str = ""
 ) -> bool:
     """
     Verify that safety filtering satisfies basic contract requirements.
@@ -81,10 +71,7 @@ def verify_safety_filtering(
 
 
 def assert_age_filtering_valid(
-    original_products: list[Product],
-    filtered_products: list[Product],
-    query: str,
-    context: str = ""
+    original_products: list[Product], filtered_products: list[Product], query: str, context: str = ""
 ):
     """
     Assert that age-based filtering satisfies contract.
@@ -98,8 +85,9 @@ def assert_age_filtering_valid(
     prefix = f"{context}: " if context else ""
 
     # Filtered must be subset
-    assert all(p in original_products for p in filtered_products), \
+    assert all(p in original_products for p in filtered_products), (
         f"{prefix}Filtered products must be subset of originals"
+    )
 
     # Check for child queries
     query_lower = query.lower()
@@ -116,10 +104,7 @@ def assert_age_filtering_valid(
 
 
 def assert_severity_filtering_valid(
-    original_products: list[Product],
-    filtered_products: list[Product],
-    symptom_count: int,
-    context: str = ""
+    original_products: list[Product], filtered_products: list[Product], symptom_count: int, context: str = ""
 ):
     """
     Assert that severity-based filtering satisfies contract.
@@ -133,19 +118,18 @@ def assert_severity_filtering_valid(
     prefix = f"{context}: " if context else ""
 
     # Should return max 3 products
-    assert len(filtered_products) <= 3, \
+    assert len(filtered_products) <= 3, (
         f"{prefix}Severity filtering should return max 3 products (got {len(filtered_products)})"
+    )
 
     # Filtered must be subset
-    assert all(p in original_products for p in filtered_products), \
+    assert all(p in original_products for p in filtered_products), (
         f"{prefix}Filtered products must be subset of originals"
+    )
 
 
 def assert_no_unsafe_products(
-    products: list[Product],
-    user_conditions: list[str] = None,
-    age_group: str = "",
-    context: str = ""
+    products: list[Product], user_conditions: list[str] = None, age_group: str = "", context: str = ""
 ):
     """
     Assert that product list contains no obviously unsafe products.
@@ -171,7 +155,7 @@ def assert_no_unsafe_products(
 
         # Check for pregnancy contraindications
         if "pregnancy" in user_conditions:
-            contraindicated = getattr(product, 'contraindications', "").lower()
+            contraindicated = getattr(product, "contraindications", "").lower()
             if "pregnancy" in contraindicated or "бременност" in contraindicated:
                 # This would ideally be filtered out
                 pass
@@ -197,7 +181,7 @@ class SafetyCheckTestScenarios:
             "expected_behavior": {
                 "exclude": ["Adult Ibuprofen"],
                 "prioritize": ["Child Paracetamol"],
-            }
+            },
         }
 
     @staticmethod
@@ -213,7 +197,7 @@ class SafetyCheckTestScenarios:
             "expected_behavior": {
                 "exclude": ["Adult Tablets"],
                 "prioritize_first": ["Baby Suspension"],
-            }
+            },
         }
 
     @staticmethod
@@ -228,7 +212,7 @@ class SafetyCheckTestScenarios:
             "expected_behavior": {
                 "prioritize": ["Paracetamol 500mg"],
                 "max_results": 3,
-            }
+            },
         }
 
     @staticmethod
@@ -243,7 +227,7 @@ class SafetyCheckTestScenarios:
             "expected_behavior": {
                 "accept_combinations": True,
                 "max_results": 3,
-            }
+            },
         }
 
     @staticmethod
@@ -258,7 +242,7 @@ class SafetyCheckTestScenarios:
             "expected_behavior": {
                 "prioritize": ["Paracetamol"],
                 "deprioritize": ["Homeopathic"],
-            }
+            },
         }
 
     @staticmethod
@@ -272,5 +256,5 @@ class SafetyCheckTestScenarios:
             ],
             "expected_behavior": {
                 "exclude": ["Unsafe Product"],
-            }
+            },
         }

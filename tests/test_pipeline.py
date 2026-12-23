@@ -664,5 +664,3 @@ class TestPipelineResultWithContraindications:
 
         assert result.user_conditions == []
         assert result.contraindicated_products == []
-
-

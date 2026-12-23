@@ -140,10 +140,13 @@ pytest tests/e2e/test_edge_cases.py -v
 - Use parametrized tests for multiple inputs:
 
 ```python
-@pytest.mark.parametrize("input,expected", [
-    ("headache", "hlavobolie"),
-    ("fever", "temperatura"),
-])
+@pytest.mark.parametrize(
+    "input,expected",
+    [
+        ("headache", "hlavobolie"),
+        ("fever", "temperatura"),
+    ],
+)
 def test_translation(input, expected):
     assert translate(input) == expected
 ```
@@ -220,9 +223,12 @@ When adding medical terms to the dictionary:
 3. Add a test case in `tests/test_translator.py`:
 
 ```python
-@pytest.mark.parametrize("english,expected_bulgarian", [
-    ("new_term", "new_translation"),
-])
+@pytest.mark.parametrize(
+    "english,expected_bulgarian",
+    [
+        ("new_term", "new_translation"),
+    ],
+)
 def test_new_term_translation(self, translator, english, expected_bulgarian):
     result = translator._apply_medical_dictionary(english)
     assert expected_bulgarian in result

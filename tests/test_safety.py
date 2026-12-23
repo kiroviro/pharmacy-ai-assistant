@@ -272,7 +272,7 @@ class TestMisspelledSymptoms:
         misspellings = [
             "болка в гърдете",  # гърдете instead of гърдите
             "болка в гъдрите",  # гъдрите instead of гърдите
-            "болка в грдите",   # missing ъ
+            "болка в грдите",  # missing ъ
         ]
         # Note: Current implementation may not catch all misspellings
         # This test documents expected behavior for future fuzzy matching
@@ -286,8 +286,8 @@ class TestMisspelledSymptoms:
         """Should handle typos gracefully without crashes."""
         typos = [
             "не мга да дишм",  # Typos in "не мога да дишам"
-            "зудшавам се",      # Missing letter in "задушавам"
-            "чест паин",        # English with typo
+            "зудшавам се",  # Missing letter in "задушавам"
+            "чест паин",  # English with typo
         ]
         for text in typos:
             result = safety_layer.check_safety(text)
@@ -434,8 +434,9 @@ class TestChildrenAndPregnancy:
         for query in queries:
             result = safety_layer.check_safety(query)
             # Should detect emergency keywords regardless of infant context
-            assert result.is_red_flag or result.severity in ["emergency", "urgent"], \
+            assert result.is_red_flag or result.severity in ["emergency", "urgent"], (
                 f"Should detect serious symptom: {query}"
+            )
 
     def test_pregnancy_complications(self, safety_layer):
         """Pregnancy complications should be flagged when combined with emergency symptoms."""

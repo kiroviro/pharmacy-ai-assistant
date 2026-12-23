@@ -203,53 +203,44 @@ class ProductBuilder:
 
 # Convenience functions for common test data patterns
 
+
 def simple_medical_reasoning(symptom: str, treatment: str = "analgesics") -> MedicalReasoning:
     """Create simple medical reasoning with one symptom."""
-    return (MedicalReasoningBuilder()
-            .with_symptoms([symptom])
-            .with_likely_cause(f"{symptom}")
-            .with_treatment_type(treatment)
-            .build())
+    return (
+        MedicalReasoningBuilder()
+        .with_symptoms([symptom])
+        .with_likely_cause(f"{symptom}")
+        .with_treatment_type(treatment)
+        .build()
+    )
 
 
 def complex_medical_reasoning(symptoms: list[str], treatment: str, see_doctor: bool = False) -> MedicalReasoning:
     """Create complex medical reasoning with multiple symptoms."""
-    return (MedicalReasoningBuilder()
-            .with_symptoms(symptoms)
-            .with_likely_cause(f"Multiple symptoms: {', '.join(symptoms)}")
-            .with_treatment_type(treatment)
-            .with_see_doctor(see_doctor)
-            .with_warnings(["Monitor symptoms"] if see_doctor else [])
-            .build())
+    return (
+        MedicalReasoningBuilder()
+        .with_symptoms(symptoms)
+        .with_likely_cause(f"Multiple symptoms: {', '.join(symptoms)}")
+        .with_treatment_type(treatment)
+        .with_see_doctor(see_doctor)
+        .with_warnings(["Monitor symptoms"] if see_doctor else [])
+        .build()
+    )
 
 
 def simple_product(id: str, title: str, price: float = 10.0) -> Product:
     """Create simple product with minimal data."""
-    return (ProductBuilder()
-            .with_id(id)
-            .with_title(title)
-            .with_price(price)
-            .build())
+    return ProductBuilder().with_id(id).with_title(title).with_price(price).build()
 
 
 def child_product(id: str, title: str, price: float = 10.0) -> Product:
     """Create child-appropriate product."""
-    return (ProductBuilder()
-            .with_id(id)
-            .with_title(title)
-            .with_price(price)
-            .for_children()
-            .build())
+    return ProductBuilder().with_id(id).with_title(title).with_price(price).for_children().build()
 
 
 def adult_product(id: str, title: str, price: float = 10.0) -> Product:
     """Create adult-only product."""
-    return (ProductBuilder()
-            .with_id(id)
-            .with_title(title)
-            .with_price(price)
-            .for_adults_only()
-            .build())
+    return ProductBuilder().with_id(id).with_title(title).with_price(price).for_adults_only().build()
 
 
 def product_list(*products: Product) -> list[Product]:

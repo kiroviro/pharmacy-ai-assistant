@@ -34,7 +34,6 @@ INGREDIENT_PATTERNS_GLOBAL = {
     "benzydamine": ["бензидамин", "benzydamine", "тантум"],
     "domperidone": ["домперидон", "domperidone", "мотилиум"],
     "guaifenesin": ["гвайфенезин", "guaifenesin"],
-
     # Supplements and herbal (Issue #18 - extend for better coverage)
     "glucosamine": ["глюкозамин", "glucosamine"],
     "chondroitin": ["хондроитин", "chondroitin"],
@@ -51,7 +50,6 @@ INGREDIENT_PATTERNS_GLOBAL = {
     "omega3": ["омега 3", "omega 3", "omega-3"],
     "probiotics": ["пробиотик", "probiotic", "лактобацил", "lactobacil"],
     "coq10": ["коензим q10", "coenzyme q10", "coq10"],
-
     # Skin/topical products
     "hyaluronic_acid": ["хиалуронова", "hyaluronic"],
     "urea": ["урея", "urea", "карбамид"],
@@ -130,7 +128,6 @@ INGREDIENT_BG_NAMES = {
     "benzydamine": "бензидамин",
     "domperidone": "домперидон",
     "guaifenesin": "гвайфенезин",
-
     # Supplements and herbal
     "glucosamine": "глюкозамин",
     "chondroitin": "хондроитин",
@@ -147,7 +144,6 @@ INGREDIENT_BG_NAMES = {
     "omega3": "омега-3 мастни киселини",
     "probiotics": "пробиотици",
     "coq10": "коензим Q10",
-
     # Skin/topical products
     "hyaluronic_acid": "хиалуронова киселина",
     "urea": "урея",

@@ -81,11 +81,7 @@ class IngredientAnalyzer:
 
         return ""
 
-    def extract_ingredients_from_products(
-        self,
-        products: list[Product],
-        max_ingredients: int = 5
-    ) -> list[str]:
+    def extract_ingredients_from_products(self, products: list[Product], max_ingredients: int = 5) -> list[str]:
         """
         Extract unique ingredients from a list of products.
 
@@ -149,10 +145,7 @@ class IngredientAnalyzer:
 
         if recommended:
             # Convert to Bulgarian names
-            ingredient_names_bg = [
-                INGREDIENT_BG_NAMES.get(ing, ing)
-                for ing in recommended
-            ]
+            ingredient_names_bg = [INGREDIENT_BG_NAMES.get(ing, ing) for ing in recommended]
 
             # List ingredients
             for name_bg in ingredient_names_bg:
@@ -168,11 +161,7 @@ class IngredientAnalyzer:
 
         return parts
 
-    def should_show_combo_note(
-        self,
-        products: list[Product],
-        symptom_count: int
-    ) -> bool:
+    def should_show_combo_note(self, products: list[Product], symptom_count: int) -> bool:
         """
         Determine if a combination product note should be shown.
 

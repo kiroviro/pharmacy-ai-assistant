@@ -7,7 +7,6 @@ Separates product matching logic from orchestration.
 Extracted from orchestrator.py as part of Issue #1.
 """
 
-
 from src.config import get_settings
 from src.logging_config import get_logger
 from src.medical_model import MedicalReasoning
@@ -45,10 +44,7 @@ class ProductMatcher:
         self.settings = settings or get_settings()
 
     def retrieve_candidates(
-        self,
-        medical_reasoning: MedicalReasoning,
-        original_query: str = "",
-        top_k: int | None = None
+        self, medical_reasoning: MedicalReasoning, original_query: str = "", top_k: int | None = None
     ) -> list[Product]:
         """
         Stage 1: Fast vector similarity search to get top-K product candidates.
@@ -109,10 +105,7 @@ class ProductMatcher:
         return self._convert_to_products(results)
 
     def refine_selection(
-        self,
-        candidates: list[Product],
-        medical_reasoning: MedicalReasoning,
-        max_products: int | None = None
+        self, candidates: list[Product], medical_reasoning: MedicalReasoning, max_products: int | None = None
     ) -> list[Product]:
         """
         Stage 2: LLM-based refinement to pick best matches.
@@ -146,18 +139,14 @@ class ProductMatcher:
                 user_query=medical_reasoning.likely_cause or "",
                 medical_reasoning=medical_reasoning,
                 candidate_products=candidates,
-                max_products=max_products
+                max_products=max_products,
             )
             return refined if refined else candidates[:max_products]
         except Exception as e:
             logger.warning(f"LLM refinement failed: {e}, falling back to top candidates")
             return candidates[:max_products]
 
-    def pharmacological_rerank(
-        self,
-        products: list[Product],
-        treatment_type: str
-    ) -> list[Product]:
+    def pharmacological_rerank(self, products: list[Product], treatment_type: str) -> list[Product]:
         """
         Rerank products by pharmacological relevance.
 
@@ -190,10 +179,7 @@ class ProductMatcher:
         return [product for _, product in scored_products]
 
     def deduplicate_by_ingredient(
-        self,
-        products: list[Product],
-        max_products: int,
-        max_per_ingredient: int | None = None
+        self, products: list[Product], max_products: int, max_per_ingredient: int | None = None
     ) -> list[Product]:
         """
         Remove duplicate products with same active ingredient.
@@ -234,11 +220,7 @@ class ProductMatcher:
 
         return result
 
-    def filter_by_name_match(
-        self,
-        products: list[Product],
-        search_term: str
-    ) -> list[Product]:
+    def filter_by_name_match(self, products: list[Product], search_term: str) -> list[Product]:
         """
         Filter products to only those matching search term in title.
 
@@ -256,9 +238,23 @@ class ProductMatcher:
 
         # Generic terms that shouldn't filter aggressively
         generic_terms = {
-            "мг", "mg", "мл", "ml", "капсули", "таблетки", "сироп",
-            "капки", "крем", "гел", "разтвор", "суспензия",
-            "за", "при", "х", "g", "гр"
+            "мг",
+            "mg",
+            "мл",
+            "ml",
+            "капсули",
+            "таблетки",
+            "сироп",
+            "капки",
+            "крем",
+            "гел",
+            "разтвор",
+            "суспензия",
+            "за",
+            "при",
+            "х",
+            "g",
+            "гр",
         }
 
         # Extract meaningful keywords from search term
@@ -289,11 +285,7 @@ class ProductMatcher:
     # Helper Methods
     # =========================================================================
 
-    def _build_search_query(
-        self,
-        medical_reasoning: MedicalReasoning,
-        original_query: str = ""
-    ) -> str:
+    def _build_search_query(self, medical_reasoning: MedicalReasoning, original_query: str = "") -> str:
         """
         Build search query from medical reasoning components.
 
@@ -374,9 +366,20 @@ class ProductMatcher:
         """Count number of drug name mentions in query."""
         query_lower = query.lower()
         common_drugs = [
-            "парацетамол", "paracetamol", "ибупрофен", "ibuprofen",
-            "аспирин", "aspirin", "нурофен", "nurofen", "панадол", "panadol",
-            "диклофенак", "diclofenac", "метамизол", "analgin"
+            "парацетамол",
+            "paracetamol",
+            "ибупрофен",
+            "ibuprofen",
+            "аспирин",
+            "aspirin",
+            "нурофен",
+            "nurofen",
+            "панадол",
+            "panadol",
+            "диклофенак",
+            "diclofenac",
+            "метамизол",
+            "analgin",
         ]
         return sum(1 for drug in common_drugs if drug in query_lower)
 

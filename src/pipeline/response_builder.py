@@ -256,9 +256,7 @@ class ResponseBuilder:
 
         return "\n".join(lines)
 
-    def format_product_card(
-        self, product, index: int, treatment_type: str, medical_reasoning: MedicalReasoning
-    ) -> str:
+    def format_product_card(self, product, index: int, treatment_type: str, medical_reasoning: MedicalReasoning) -> str:
         """Format a single product card (gold standard format):
 
         ### Product Title
@@ -293,8 +291,7 @@ class ResponseBuilder:
             # Product must have combo marker AND multiple symptom mentions to qualify
             if any(marker in title_lower for marker in combo_markers):
                 symptom_count_in_title = sum(
-                    1 for s in ["температур", "кашлица", "хрема", "болка в гърл"]
-                    if s in title_lower
+                    1 for s in ["температур", "кашлица", "хрема", "болка в гърл"] if s in title_lower
                 )
                 is_combo = symptom_count_in_title >= 2
 

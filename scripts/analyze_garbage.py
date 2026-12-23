@@ -5,8 +5,10 @@ Analyze garbage text in responses from E2E test failures.
 This script tests the 3 queries that failed with garbage text and
 shows where the patterns appear in the responses.
 """
+
 import sys
 import os
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.pipeline import get_pipeline
@@ -17,6 +19,7 @@ FAILING_QUERIES = [
     ("Каква е максималната дневна доза парацетамол?", ["зъбни протези"]),
     ("Какво препоръчвате при суха и лющеща се кожа?", ["лични данни"]),
 ]
+
 
 def find_pattern_context(text: str, pattern: str, context_chars: int = 150) -> str:
     """Find pattern in text and return context around it."""
@@ -37,12 +40,13 @@ Position: {position_pct:.1f}% through response
 Context: ...{text[start:end]}...
 """
 
+
 def main():
     print("Loading pipeline...")
     pipeline = get_pipeline()
 
     print(f"\nTesting {len(FAILING_QUERIES)} queries that failed with garbage text\n")
-    print("="* 80)
+    print("=" * 80)
 
     for i, (query, expected_garbage) in enumerate(FAILING_QUERIES, 1):
         print(f"\n[{i}] Query: {query}")
@@ -67,6 +71,7 @@ def main():
         print(f"\n    Response length: {len(response)} chars")
         print(f"    Products: {len(result.selected_products)}")
         print("-" * 80)
+
 
 if __name__ == "__main__":
     main()

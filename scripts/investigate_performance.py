@@ -26,12 +26,10 @@ TEST_QUERIES = [
     "главоболие",
     "имам температура",
     "болка в гърлото",
-
     # Complex queries (might be slower)
     "Имам силно главоболие, температура 38 градуса, болки в мускулите и общо неразположение от 3 дни",
     "Детето ми на 5 години има кашлица, хрема и леко повишена температура. Какво да му дам?",
     "Имам хронични болки в ставите, особено в коленете и китките. Болката е по-силна сутрин.",
-
     # Edge cases
     "аспирин",  # Single drug name
     "парацетамол или ибупрофен",  # Comparison
@@ -65,7 +63,7 @@ def measure_pipeline_timing(query: str) -> dict:
         "response_length": len(result.response) if result.response else 0,
         "is_medical": result.is_medical,
         "is_red_flag": result.is_red_flag,
-        "products_found": len(result.selected_products) if hasattr(result, 'selected_products') else 0,
+        "products_found": len(result.selected_products) if hasattr(result, "selected_products") else 0,
     }
 
 
@@ -85,25 +83,25 @@ def run_investigation():
         timings = []
         for run in range(3):
             result = measure_pipeline_timing(query)
-            timings.append(result['total_ms'])
-            print(f"  Run {run+1}: {result['total_ms']:.0f}ms")
+            timings.append(result["total_ms"])
+            print(f"  Run {run + 1}: {result['total_ms']:.0f}ms")
 
         # Use median to avoid outliers in measurement
         median_ms = sorted(timings)[1]
         result = measure_pipeline_timing(query)
-        result['median_ms'] = median_ms
-        result['min_ms'] = min(timings)
-        result['max_ms'] = max(timings)
+        result["median_ms"] = median_ms
+        result["min_ms"] = min(timings)
+        result["max_ms"] = max(timings)
 
         results.append(result)
 
         # Warn if slow
         if median_ms > 10000:
-            print(f"  ⚠️  SLOW: {median_ms/1000:.1f}s")
+            print(f"  ⚠️  SLOW: {median_ms / 1000:.1f}s")
         elif median_ms > 5000:
-            print(f"  ⚠️  Moderate: {median_ms/1000:.1f}s")
+            print(f"  ⚠️  Moderate: {median_ms / 1000:.1f}s")
         else:
-            print(f"  ✅ Fast: {median_ms/1000:.1f}s")
+            print(f"  ✅ Fast: {median_ms / 1000:.1f}s")
 
     # Analysis
     print("\n" + "=" * 80)
@@ -111,39 +109,44 @@ def run_investigation():
     print("=" * 80)
 
     # Sort by median time
-    results.sort(key=lambda x: x['median_ms'], reverse=True)
+    results.sort(key=lambda x: x["median_ms"], reverse=True)
 
     print("\nSlowest queries:")
     for r in results[:5]:
-        print(f"  {r['median_ms']/1000:.1f}s - {r['query'][:60]}")
+        print(f"  {r['median_ms'] / 1000:.1f}s - {r['query'][:60]}")
 
     print("\nFastest queries:")
     for r in results[-5:]:
-        print(f"  {r['median_ms']/1000:.1f}s - {r['query'][:60]}")
+        print(f"  {r['median_ms'] / 1000:.1f}s - {r['query'][:60]}")
 
     # Statistics
-    all_times = [r['median_ms'] for r in results]
+    all_times = [r["median_ms"] for r in results]
     print(f"\nStatistics:")
-    print(f"  Average: {sum(all_times)/len(all_times)/1000:.1f}s")
-    print(f"  Min: {min(all_times)/1000:.1f}s")
-    print(f"  Max: {max(all_times)/1000:.1f}s")
-    print(f"  P95: {sorted(all_times)[int(len(all_times)*0.95)]/1000:.1f}s")
+    print(f"  Average: {sum(all_times) / len(all_times) / 1000:.1f}s")
+    print(f"  Min: {min(all_times) / 1000:.1f}s")
+    print(f"  Max: {max(all_times) / 1000:.1f}s")
+    print(f"  P95: {sorted(all_times)[int(len(all_times) * 0.95)] / 1000:.1f}s")
 
     # Save results
     output_path = Path("output/performance_investigation.json")
     output_path.parent.mkdir(exist_ok=True)
 
-    with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump({
-            "timestamp": time.time(),
-            "results": results,
-            "statistics": {
-                "avg_ms": sum(all_times)/len(all_times),
-                "min_ms": min(all_times),
-                "max_ms": max(all_times),
-                "p95_ms": sorted(all_times)[int(len(all_times)*0.95)],
-            }
-        }, f, indent=2, ensure_ascii=False)
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "timestamp": time.time(),
+                "results": results,
+                "statistics": {
+                    "avg_ms": sum(all_times) / len(all_times),
+                    "min_ms": min(all_times),
+                    "max_ms": max(all_times),
+                    "p95_ms": sorted(all_times)[int(len(all_times) * 0.95)],
+                },
+            },
+            f,
+            indent=2,
+            ensure_ascii=False,
+        )
 
     print(f"\nResults saved to: {output_path}")
 

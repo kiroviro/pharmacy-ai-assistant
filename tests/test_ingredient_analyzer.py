@@ -133,15 +133,23 @@ class TestGetTreatmentActionText:
     def test_all_treatment_types_have_bulgarian_text(self, analyzer):
         """Test that all defined treatment types have Bulgarian text."""
         treatment_types = [
-            "analgesics", "antipyretics", "cough", "decongestants",
-            "antihistamines", "antacids", "digestive", "antidiarrheal", "topical"
+            "analgesics",
+            "antipyretics",
+            "cough",
+            "decongestants",
+            "antihistamines",
+            "antacids",
+            "digestive",
+            "antidiarrheal",
+            "topical",
         ]
         for tt in treatment_types:
             result = analyzer.get_treatment_action_text(tt)
             assert result != "", f"Treatment type '{tt}' should have action text"
             # Check for Cyrillic characters (Bulgarian)
-            assert any(ord(c) >= 0x0400 and ord(c) <= 0x04FF for c in result), \
+            assert any(ord(c) >= 0x0400 and ord(c) <= 0x04FF for c in result), (
                 f"Treatment type '{tt}' should have Bulgarian text"
+            )
 
 
 # =============================================================================
@@ -352,11 +360,7 @@ class TestIngredientAnalyzerIntegration:
         symptom_count = 2
 
         # Build section
-        section = analyzer.build_ingredients_section(
-            treatment_type,
-            sample_products,
-            symptom_count
-        )
+        section = analyzer.build_ingredients_section(treatment_type, sample_products, symptom_count)
 
         # Verify section structure
         assert len(section) > 0

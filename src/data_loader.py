@@ -160,9 +160,7 @@ def load_products(csv_path: str | None = None) -> list[ParsedProduct]:
             barcode = _str(row.get("barcode")).replace(".0", "")
 
             tags = (
-                [t.strip() for t in _str(row.get("tags")).split(",") if t.strip()]
-                if pd.notna(row.get("tags"))
-                else []
+                [t.strip() for t in _str(row.get("tags")).split(",") if t.strip()] if pd.notna(row.get("tags")) else []
             )
 
             is_otc = _str(row.get("is_otc")).strip().lower() == "true"

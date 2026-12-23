@@ -20,10 +20,7 @@ class ProductMatchingContract(Protocol):
     """
 
     def retrieve_candidates(
-        self,
-        medical_reasoning: MedicalReasoning,
-        original_query: str = "",
-        top_k: int = 10
+        self, medical_reasoning: MedicalReasoning, original_query: str = "", top_k: int = 10
     ) -> list[Product]:
         """
         Retrieve product candidates based on medical reasoning.
@@ -38,10 +35,7 @@ class ProductMatchingContract(Protocol):
         ...
 
     def refine_selection(
-        self,
-        candidates: list[Product],
-        medical_reasoning: MedicalReasoning,
-        max_products: int = 3
+        self, candidates: list[Product], medical_reasoning: MedicalReasoning, max_products: int = 3
     ) -> list[Product]:
         """
         Refine product selection from candidates.
@@ -71,11 +65,11 @@ def verify_product_list_contract(products: list[Product]) -> bool:
 
     for product in products:
         # Each item must be a Product or have Product-like attributes
-        if not hasattr(product, 'id'):
+        if not hasattr(product, "id"):
             return False
-        if not hasattr(product, 'title'):
+        if not hasattr(product, "title"):
             return False
-        if not hasattr(product, 'price_bgn'):
+        if not hasattr(product, "price_bgn"):
             return False
 
     return True
@@ -101,19 +95,16 @@ def assert_product_list_valid(products: list[Product], context: str = "", max_co
         assert len(products) <= max_count, f"{prefix}Too many products (expected <={max_count}, got {len(products)})"
 
     for i, product in enumerate(products):
-        assert hasattr(product, 'id'), f"{prefix}Product {i} missing 'id'"
-        assert hasattr(product, 'title'), f"{prefix}Product {i} missing 'title'"
-        assert hasattr(product, 'price_bgn'), f"{prefix}Product {i} missing 'price_bgn'"
+        assert hasattr(product, "id"), f"{prefix}Product {i} missing 'id'"
+        assert hasattr(product, "title"), f"{prefix}Product {i} missing 'title'"
+        assert hasattr(product, "price_bgn"), f"{prefix}Product {i} missing 'price_bgn'"
 
         # Title should not be empty
         assert product.title, f"{prefix}Product {i} has empty title"
 
 
 def assert_products_relevant(
-    products: list[Product],
-    treatment_type: str = "",
-    keywords: list[str] = None,
-    context: str = ""
+    products: list[Product], treatment_type: str = "", keywords: list[str] = None, context: str = ""
 ):
     """
     Assert that products are relevant to the query.
@@ -140,8 +131,8 @@ def assert_products_relevant(
         for keyword in keywords:
             keyword_lower = keyword.lower()
             found = any(
-                keyword_lower in (product.title or "").lower() or
-                keyword_lower in (getattr(product, 'description', "") or "").lower()
+                keyword_lower in (product.title or "").lower()
+                or keyword_lower in (getattr(product, "description", "") or "").lower()
                 for product in products
             )
             # Soft assertion - log warning but don't fail
@@ -162,13 +153,13 @@ class ProductMatchingTestScenarios:
             "medical_reasoning": {
                 "symptoms": ["headache"],
                 "treatment_type": "analgesics",
-                "likely_cause": "tension headache"
+                "likely_cause": "tension headache",
             },
             "expected_behavior": {
                 "min_results": 1,
                 "max_results": 10,
-                "relevance": "products should be pain relievers"
-            }
+                "relevance": "products should be pain relievers",
+            },
         }
 
     @staticmethod
@@ -178,29 +169,25 @@ class ProductMatchingTestScenarios:
             "medical_reasoning": {
                 "symptoms": ["pain"],
                 "treatment_type": "analgesics",
-                "likely_cause": "pain relief needed"
+                "likely_cause": "pain relief needed",
             },
             "query": "ibuprofen",
             "expected_behavior": {
                 "min_results": 1,
                 "keyword_match": ["ibuprofen", "ибупрофен"],
-                "relevance": "products should contain ibuprofen"
-            }
+                "relevance": "products should contain ibuprofen",
+            },
         }
 
     @staticmethod
     def no_matches_scenario():
         """Edge case: no products should match."""
         return {
-            "medical_reasoning": {
-                "symptoms": ["very rare condition"],
-                "treatment_type": "",
-                "likely_cause": "unknown"
-            },
+            "medical_reasoning": {"symptoms": ["very rare condition"], "treatment_type": "", "likely_cause": "unknown"},
             "expected_behavior": {
                 "accept_empty": True,
                 "min_results": 0,
-            }
+            },
         }
 
     @staticmethod
@@ -210,26 +197,20 @@ class ProductMatchingTestScenarios:
             "medical_reasoning": {
                 "symptoms": ["fever"],
                 "treatment_type": "antipyretics",
-                "user_conditions": ["child"]
+                "user_conditions": ["child"],
             },
             "query": "temperature for child",
             "expected_behavior": {
                 "min_results": 1,
                 "safety_check": "no adult-only products",
-                "preference": "child-specific products first"
-            }
+                "preference": "child-specific products first",
+            },
         }
 
     @staticmethod
     def deduplication_scenario():
         """Quality case: results should be diverse."""
         return {
-            "medical_reasoning": {
-                "symptoms": ["pain", "fever"],
-                "treatment_type": "analgesics"
-            },
-            "expected_behavior": {
-                "max_duplicates": 1,
-                "diversity": "different active ingredients preferred"
-            }
+            "medical_reasoning": {"symptoms": ["pain", "fever"], "treatment_type": "analgesics"},
+            "expected_behavior": {"max_duplicates": 1, "diversity": "different active ingredients preferred"},
         }

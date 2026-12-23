@@ -22,10 +22,7 @@ from tests.contracts import MedicalReasoningBuilder
 from tests.contracts.medical_reasoning_contract import assert_medical_reasoning_valid
 
 # Build test data
-reasoning = (MedicalReasoningBuilder()
-    .with_symptoms(["headache", "fever"])
-    .with_treatment_type("analgesics")
-    .build())
+reasoning = MedicalReasoningBuilder().with_symptoms(["headache", "fever"]).with_treatment_type("analgesics").build()
 
 # Verify contract
 assert_medical_reasoning_valid(reasoning)
@@ -67,21 +64,25 @@ Builders make it easy to create valid test data:
 from tests.contracts import MedicalReasoningBuilder, ProductBuilder
 
 # Medical reasoning with fluent API
-reasoning = (MedicalReasoningBuilder()
+reasoning = (
+    MedicalReasoningBuilder()
     .with_symptoms(["headache", "fever", "fatigue"])
     .with_likely_cause("common cold")
     .with_treatment_type("analgesics")
     .with_see_doctor(False)
-    .build())
+    .build()
+)
 
 # Product with fluent API
-product = (ProductBuilder()
+product = (
+    ProductBuilder()
     .with_id("1")
     .with_title("Paracetamol 500mg")
     .with_price(bgn=5.00, eur=2.50)
     .with_composition("Paracetamol 500mg")
     .for_children()  # Mark as child-appropriate
-    .build())
+    .build()
+)
 ```
 
 ## Convenience Functions

@@ -434,7 +434,7 @@ class ProductStore:
         """
         logger.warning(
             f"Vector search fallback triggered for query: '{query[:50]}...'",
-            extra={"query_length": len(query), "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS}
+            extra={"query_length": len(query), "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS},
         )
 
         # Get all products from collection (this is cached by ChromaDB)
@@ -494,7 +494,7 @@ class ProductStore:
         scored_products.sort(key=lambda x: x["score"], reverse=True)
         logger.info(
             f"Keyword fallback returned {min(len(scored_products), n_results)} products",
-            extra={"total_matches": len(scored_products), "requested": n_results}
+            extra={"total_matches": len(scored_products), "requested": n_results},
         )
         return scored_products[:n_results]
 
@@ -528,32 +528,23 @@ class ProductStore:
         try:
             # Run vector search with timeout protection using concurrent.futures
             future = _search_executor.submit(
-                self._run_hybrid_search,
-                query,
-                n_results,
-                where,
-                keyword_boost,
-                preferred_ingredients
+                self._run_hybrid_search, query, n_results, where, keyword_boost, preferred_ingredients
             )
             return future.result(timeout=VECTOR_SEARCH_TIMEOUT_SECONDS)
 
         except FuturesTimeoutError:
             logger.warning(
                 f"Vector search timeout, using keyword fallback",
-                extra={"query_preview": query[:50], "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS}
+                extra={"query_preview": query[:50], "timeout": VECTOR_SEARCH_TIMEOUT_SECONDS},
             )
             return self._keyword_search_fallback(
-                query,
-                n_results=n_results,
-                preferred_ingredients=preferred_ingredients
+                query, n_results=n_results, preferred_ingredients=preferred_ingredients
             )
         except Exception as e:
             logger.error(f"Error during hybrid search: {e}", exc_info=True)
             # Fallback to keyword search on any error
             return self._keyword_search_fallback(
-                query,
-                n_results=n_results,
-                preferred_ingredients=preferred_ingredients
+                query, n_results=n_results, preferred_ingredients=preferred_ingredients
             )
 
     def _run_hybrid_search(
@@ -562,7 +553,7 @@ class ProductStore:
         n_results: int,
         where: dict | None,
         keyword_boost: float,
-        preferred_ingredients: list[str] | None
+        preferred_ingredients: list[str] | None,
     ) -> list[dict]:
         """
         Run the actual hybrid search (called in thread pool for timeout protection).

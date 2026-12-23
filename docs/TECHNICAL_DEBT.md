@@ -549,6 +549,7 @@ GARBAGE_PATTERNS = [
     "средство за комари",
 ]
 
+
 def validate_response(response: str) -> Tuple[bool, List[str]]:
     """Check response for garbage text."""
     response_lower = response.lower()
@@ -557,6 +558,7 @@ def validate_response(response: str) -> Tuple[bool, List[str]]:
     if found_garbage:
         return False, found_garbage
     return True, []
+
 
 # src/pipeline/orchestrator.py
 def process(self, query: str):
@@ -607,7 +609,7 @@ SYSTEM_PROMPT = """
 model.generate(
     prompt=prompt,
     temperature=0.3,  # Lower from 0.7 to reduce hallucination
-    top_p=0.85,       # Lower from 0.95 to reduce randomness
+    top_p=0.85,  # Lower from 0.95 to reduce randomness
 )
 ```
 
@@ -643,13 +645,14 @@ Filter out irrelevant sentences using semantic similarity:
 from sentence_transformers import SentenceTransformer
 import numpy as np
 
+
 class ResponseCleaner:
     def __init__(self):
-        self.model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
+        self.model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
 
     def clean_response(self, response: str, original_query: str) -> str:
         """Remove sentences unrelated to the query."""
-        sentences = response.split('.')
+        sentences = response.split(".")
 
         # Embed query and each sentence
         query_emb = self.model.encode(original_query)
@@ -663,11 +666,12 @@ class ResponseCleaner:
 
         # Keep only sentences with similarity > threshold
         filtered = [
-            sent for sent, sim in zip(sentences, similarities)
+            sent
+            for sent, sim in zip(sentences, similarities)
             if sim > 0.3  # Tune threshold
         ]
 
-        return '. '.join(filtered)
+        return ". ".join(filtered)
 ```
 
 **Pros**:
@@ -909,16 +913,16 @@ The test fixture patches the wrong path. The getter functions are imported in or
 ```python
 # tests/test_pipeline.py:184-188
 # OLD (incorrect):
-with patch('src.pipeline.get_translator', return_value=mock_translator):
-    with patch('src.pipeline.get_medical_model', return_value=mock_model):
+with patch("src.pipeline.get_translator", return_value=mock_translator):
+    with patch("src.pipeline.get_medical_model", return_value=mock_model):
         ...
 
 # NEW (correct):
-with patch('src.translator.get_translator', return_value=mock_translator):
-    with patch('src.medical_model.get_medical_model', return_value=mock_model):
-        with patch('src.product_store.get_product_store', return_value=mock_store):
-            with patch('src.intent_classifier.get_intent_classifier', return_value=mock_intent):
-                with patch('src.safety.get_safety_layer', return_value=mock_safety):
+with patch("src.translator.get_translator", return_value=mock_translator):
+    with patch("src.medical_model.get_medical_model", return_value=mock_model):
+        with patch("src.product_store.get_product_store", return_value=mock_store):
+            with patch("src.intent_classifier.get_intent_classifier", return_value=mock_intent):
+                with patch("src.safety.get_safety_layer", return_value=mock_safety):
                     ...
 ```
 
