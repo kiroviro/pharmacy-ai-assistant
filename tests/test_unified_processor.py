@@ -336,7 +336,10 @@ class TestUnifiedProcessorIntegration:
     @pytest.fixture
     def mock_processor(self):
         """Create processor with mocked LLM."""
-        with patch("src.unified_processor.load") as mock_load, patch("src.unified_processor.generate") as mock_generate:
+        with (
+            patch("src.unified_processor.load_shared_weights") as mock_load,
+            patch("src.unified_processor.generate") as mock_generate,
+        ):
             mock_load.return_value = (MagicMock(), MagicMock())
 
             processor = UnifiedProcessor(

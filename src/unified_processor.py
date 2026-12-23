@@ -16,11 +16,12 @@ from collections import OrderedDict
 from dataclasses import asdict, dataclass, field
 from typing import Literal
 
-from mlx_lm import generate, load
+from mlx_lm import generate
 from mlx_lm.sample_utils import make_sampler
 
 from src.config import get_settings
 from src.logging_config import describe_private_text, get_logger
+from src.medical_model import load_shared_weights
 from src.prompts.unified_prompt import UNIFIED_SYSTEM_PROMPT, build_prompt
 from src.safety import KNOWN_SAFETY_LEVELS
 from src.utils.validation import is_empty_or_whitespace
@@ -235,7 +236,7 @@ class UnifiedProcessor:
 
         logger.info(f"Loading unified processor model from {self.model_path}...")
         start_time = time.perf_counter()
-        self.model, self.tokenizer = load(self.model_path)
+        self.model, self.tokenizer = load_shared_weights(self.model_path)
         self._loaded = True
         duration = time.perf_counter() - start_time
         logger.info("Unified processor model loaded", extra={"load_time_s": round(duration, 2)})

@@ -202,6 +202,22 @@ JSON формат (всички полета на БЪЛГАРСКИ):
 Сега анализирайте и изведете JSON:"""
 
 
+# Loaded (model, tokenizer) pairs by model path, shared by every wrapper in the process
+_shared_weights: dict[str, tuple] = {}
+
+
+def load_shared_weights(model_path: str) -> tuple:
+    """
+    Load the model and tokenizer for a path once per process.
+
+    MedicalModel and UnifiedProcessor run on the same MedGemma weights; loading them
+    separately kept two copies in memory.
+    """
+    if model_path not in _shared_weights:
+        _shared_weights[model_path] = load(model_path)
+    return _shared_weights[model_path]
+
+
 class MedicalModel:
     """
     Wrapper for MedGemma model inference.
@@ -246,7 +262,7 @@ class MedicalModel:
 
         logger.info(f"Loading MedGemma from {self.model_path}...")
         start_time = time.perf_counter()
-        self.model, self.tokenizer = load(self.model_path)
+        self.model, self.tokenizer = load_shared_weights(self.model_path)
         self._loaded = True
         duration = time.perf_counter() - start_time
         logger.info("MedGemma loaded successfully", extra={"load_time_s": round(duration, 2)})

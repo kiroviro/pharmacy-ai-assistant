@@ -364,3 +364,22 @@ class TestCacheIntegration:
         model.get_medical_reasoning("headache", use_cache=False)
 
         assert mock_generate.call_count == call_count_after_first + 1  # Additional call made
+
+
+def test_weights_are_loaded_once_for_both_model_wrappers():
+    """MedicalModel and UnifiedProcessor use the same MedGemma weights: one copy in memory, not two."""
+    from src.medical_model import MedicalModel
+    from src.unified_processor import UnifiedProcessor
+
+    with (
+        patch("src.medical_model.load", return_value=(Mock(), Mock())) as mock_load,
+        patch.dict("src.medical_model._shared_weights", clear=True),
+    ):
+        medical_model = MedicalModel(model_path="weights/for-this-test")
+        unified_processor = UnifiedProcessor(model_path="weights/for-this-test")
+        medical_model.load()
+        unified_processor.load()
+
+    mock_load.assert_called_once_with("weights/for-this-test")
+    assert unified_processor.model is medical_model.model
+    assert unified_processor.tokenizer is medical_model.tokenizer
