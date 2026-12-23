@@ -1,0 +1,33 @@
+# Direct dependencies. The pinned set that is installed and tested is requirements.txt.
+# After a change here, regenerate it:
+#   uv pip compile requirements.in --universal --python-version 3.11 -o requirements.txt
+# The lower bounds are the versions the test suite last ran with (23.12.2026).
+
+# Core ML
+mlx-lm>=0.32.2          # MedGemma inference on Apple Silicon
+transformers>=5.27.1    # MarianMT translation models
+torch>=2.16.0           # PyTorch backend
+sentencepiece>=0.2.3    # Tokenizer for MarianMT
+
+# RAG
+chromadb>=1.5.9         # Vector database
+sentence-transformers>=6.3.0  # Multilingual embeddings
+
+# API
+fastapi>=0.168.4        # REST API
+uvicorn>=0.58.0         # ASGI server
+pydantic>=2.14.4        # Request/response models
+
+# Utils
+pandas>=3.1.2           # CSV handling
+python-dotenv>=1.2.4    # Environment variables
+pydantic-settings>=2.16.4  # Configuration management
+
+# Testing and lint
+pytest>=9.2.0           # Test framework
+pytest-cov>=7.1.0       # Coverage reporting
+pytest-asyncio>=1.5.0   # Async test support
+ruff>=0.17.8            # Linter and formatter
+
+# Security
+pip-audit>=2.10.1       # Dependency vulnerability scanning
