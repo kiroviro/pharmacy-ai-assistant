@@ -96,7 +96,20 @@ class Settings(BaseSettings):
     )
     reload_api_key: str | None = Field(
         default=None,
-        description="Bearer token for POST /admin/reload. If unset, the endpoint returns 503.",
+        description=(
+            "Bearer token for the admin endpoints (/admin/reload, /cache/clear, /metrics, /metrics/prometheus). "
+            "If unset, they return 503."
+        ),
+    )
+    chat_api_key: str | None = Field(
+        default=None,
+        description="Bearer token for the chat endpoints. If unset, chat is open (rate and queue limits still apply).",
+    )
+    max_queued_requests: int = Field(
+        default=4, description="Chat requests waiting for or running on the single inference worker; more get 503"
+    )
+    max_queued_requests_per_client: int = Field(
+        default=2, description="Places in the queue one client IP may hold at a time; more get 429"
     )
 
     # ==========================================================================

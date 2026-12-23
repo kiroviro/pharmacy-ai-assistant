@@ -9,8 +9,10 @@ import asyncio
 import gc
 import json
 import secrets
+import threading
 import time
 import uuid
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
@@ -21,6 +23,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
 from src.config import get_settings
+from src.data_loader import resolve_csv_path
 from src.logging_config import (
     get_logger,
     hash_for_audit,
@@ -42,6 +45,42 @@ logger = get_logger("viapharma.api")
 # VALIDATED: MLX segfaults with concurrent inference (exit code 139)
 # For scaling: use horizontal pod replication, not threading
 executor = ThreadPoolExecutor(max_workers=1)
+
+
+class RequestQueue:
+    """
+    Admission control for the single inference worker.
+
+    A request holds a place from the moment it is accepted until the worker thread is done
+    with it (a client-side timeout does not free the place: the inference keeps running).
+    """
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._places: Counter[str] = Counter()
+
+    def is_full(self) -> bool:
+        with self._lock:
+            return self._places.total() >= settings.max_queued_requests
+
+    def try_enter(self, client: str) -> bool:
+        """Take a place for the client. False when the queue or the client's share is full."""
+        with self._lock:
+            if self._places.total() >= settings.max_queued_requests:
+                return False
+            if self._places[client] >= settings.max_queued_requests_per_client:
+                return False
+            self._places[client] += 1
+            return True
+
+    def leave(self, client: str) -> None:
+        with self._lock:
+            self._places[client] -= 1
+            if self._places[client] <= 0:
+                del self._places[client]
+
+
+request_queue = RequestQueue()
 
 # Rate limiting storage (simple in-memory implementation)
 rate_limit_store: dict[str, list[float]] = {}
@@ -425,13 +464,23 @@ async def health_check():
     )
 
 
-def _require_admin_auth(request: Request) -> None:
-    """Verify admin API key from Authorization header. Raises HTTPException if invalid."""
-    if settings.reload_api_key is None:
-        return  # No key configured — allow access (dev mode)
+def _require_bearer(request: Request, expected_key: str) -> None:
+    """Verify the Bearer token of the Authorization header. Raises HTTPException(401) if it does not match."""
     auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer ") or not secrets.compare_digest(auth_header[7:], settings.reload_api_key):
+    if not auth_header.startswith("Bearer ") or not secrets.compare_digest(
+        auth_header[7:].encode(), expected_key.encode()
+    ):
         raise HTTPException(status_code=401, detail="Invalid or missing Authorization header.")
+
+
+def _require_admin_auth(request: Request) -> None:
+    """Admin endpoints are closed (503) until an admin key is configured, then require it (401)."""
+    if settings.reload_api_key is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Admin endpoints are disabled: VIAPHARMA_RELOAD_API_KEY is not set.",
+        )
+    _require_bearer(request, settings.reload_api_key)
 
 
 @app.post("/cache/clear")
@@ -459,7 +508,7 @@ _reload_in_progress: bool = False
 @app.post("/admin/reload")
 async def admin_reload(req: Request):
     """
-    Reload the product catalogue from products_processed.csv into ChromaDB.
+    Reload the product catalogue from the CSV at VIAPHARMA_PRODUCT_CSV_PATH into ChromaDB.
 
     Requires: Authorization: Bearer <VIAPHARMA_RELOAD_API_KEY>
     Returns 202 immediately; reload runs in the background (~30-60s).
@@ -467,13 +516,12 @@ async def admin_reload(req: Request):
     """
     global _reload_in_progress
 
-    if settings.reload_api_key is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Reload endpoint not configured: VIAPHARMA_RELOAD_API_KEY is not set.",
-        )
-
     _require_admin_auth(req)
+
+    try:
+        resolve_csv_path(settings.product_csv_path)
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from None
 
     if _reload_in_progress:
         return JSONResponse(
@@ -487,7 +535,9 @@ async def admin_reload(req: Request):
         global _reload_in_progress
         try:
             pipeline = get_pipeline()
-            count = await asyncio.to_thread(pipeline.product_store.load_products, force_reload=True)
+            count = await asyncio.to_thread(
+                pipeline.product_store.load_products, csv_path=settings.product_csv_path, force_reload=True
+            )
             logger.info("Admin reload complete", extra={"products_loaded": count})
         except Exception as e:
             logger.error(f"Admin reload failed: {e}", exc_info=True)
@@ -637,9 +687,11 @@ def _get_cache_stats(pipeline) -> dict:
 
 
 @app.get("/metrics/prometheus")
-async def prometheus_metrics():
+async def prometheus_metrics(req: Request):
     """
     Export metrics in Prometheus format for monitoring systems.
+
+    Requires: Authorization: Bearer <VIAPHARMA_RELOAD_API_KEY>
 
     Standard Prometheus text format compatible with:
     - Prometheus server
@@ -647,6 +699,7 @@ async def prometheus_metrics():
     - DataDog
     - Other monitoring tools
     """
+    _require_admin_auth(req)
     pipeline = get_pipeline()
 
     lines = [

@@ -129,9 +129,10 @@ class TestHealthEndpoints:
         # Check hints are in Bulgarian
         assert any("главоболие" in hint for hint in data["hints"])
 
-    def test_metrics_endpoint(self, client):
-        """Metrics endpoint should return monitoring data."""
-        response = client.get("/metrics")
+    def test_metrics_endpoint(self, client, server, monkeypatch):
+        """Metrics endpoint should return monitoring data to a caller with the admin key."""
+        monkeypatch.setattr(server.settings, "reload_api_key", ADMIN_KEY)
+        response = client.get("/metrics", headers=ADMIN_HEADERS)
         assert response.status_code == 200
         data = response.json()
         assert "requests" in data
@@ -296,6 +297,54 @@ class TestAlternativeEndpoints:
             json={"model": "viapharma-assistant", "messages": [{"role": "user", "content": "тест"}]},
         )
         assert response.status_code == 200
+
+
+ADMIN_KEY = "test-admin-key"
+ADMIN_HEADERS = {"Authorization": f"Bearer {ADMIN_KEY}"}
+ADMIN_ROUTES = [
+    ("GET", "/metrics"),
+    ("GET", "/metrics/prometheus"),
+    ("POST", "/cache/clear"),
+    ("POST", "/admin/reload"),
+]
+CHAT_BODY = {"model": "viapharma-assistant", "messages": [{"role": "user", "content": "Имам главоболие"}]}
+
+
+@pytest.fixture
+def server(client, monkeypatch):
+    """The api_server module with rate limiting off, an empty request queue and zeroed metrics."""
+    import api_server
+
+    monkeypatch.setattr(api_server.settings, "enable_rate_limiting", False)
+    monkeypatch.setattr(api_server, "request_queue", api_server.RequestQueue())
+    monkeypatch.setattr(api_server, "metrics_store", dict.fromkeys(api_server.metrics_store, 0))
+    return api_server
+
+
+class TestAdminAuth:
+    """Admin routes are closed unless an admin key is configured and presented."""
+
+    @pytest.mark.parametrize(("method", "path"), ADMIN_ROUTES)
+    def test_disabled_without_a_configured_key(self, client, server, monkeypatch, method, path):
+        monkeypatch.setattr(server.settings, "reload_api_key", None)
+
+        assert client.request(method, path).status_code == 503
+
+    @pytest.mark.parametrize(("method", "path"), ADMIN_ROUTES)
+    def test_wrong_or_missing_key_is_rejected(self, client, server, monkeypatch, method, path):
+        monkeypatch.setattr(server.settings, "reload_api_key", ADMIN_KEY)
+
+        assert client.request(method, path).status_code == 401
+        assert client.request(method, path, headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+    def test_reload_reports_a_missing_csv_file(self, client, server, monkeypatch, tmp_path):
+        monkeypatch.setattr(server.settings, "reload_api_key", ADMIN_KEY)
+        monkeypatch.setattr(server.settings, "product_csv_path", str(tmp_path / "missing.csv"))
+
+        response = client.post("/admin/reload", headers=ADMIN_HEADERS)
+
+        assert response.status_code == 503
+        assert "VIAPHARMA_PRODUCT_CSV_PATH" in response.json()["detail"]
 
 
 class TestCORS:
