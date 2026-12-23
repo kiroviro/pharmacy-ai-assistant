@@ -71,7 +71,8 @@ class Product:
             image_url=data.get("image_url", ""),
             target_audience=data.get("target_audience", ""),
             form=data.get("form", ""),
-            is_otc=data.get("is_otc", True),
+            # Fail closed: a catalogue row without the flag is not treated as sold without prescription
+            is_otc=data.get("is_otc") is True,
             score=float(data.get("score", 0)),
         )
 

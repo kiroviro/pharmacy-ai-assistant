@@ -564,8 +564,13 @@ class SafetyLayer:
         return self._MESSAGES.get(severity, "")
 
     def filter_otc_only(self, products: list) -> list:
-        """Filter products to only include OTC (over-the-counter) items."""
-        return [p for p in products if getattr(p, "is_otc", True)]
+        """Keep only products explicitly marked as OTC (over-the-counter); a missing flag excludes the product."""
+
+        def is_marked(product) -> bool:
+            flag = product.get("is_otc") if isinstance(product, dict) else getattr(product, "is_otc", None)
+            return flag is True
+
+        return [p for p in products if is_marked(p)]
 
     def add_safety_disclaimer(self, response: str, safety_result: SafetyCheckResult) -> str:
         """Add appropriate safety disclaimer to response if needed."""

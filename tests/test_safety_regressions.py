@@ -120,6 +120,19 @@ def test_shopping_question_still_gets_products(make_pipeline, sample_search_resu
     assert EMERGENCY not in result.response
 
 
+def test_only_products_marked_as_sold_without_prescription_are_shown(make_pipeline, sample_search_results):
+    """Review item 10: a product with no flag counted as sold without prescription."""
+    unmarked = next(product for product in sample_search_results if product["id"] == "T-001")
+    del unmarked["is_otc"]
+    pipeline = make_pipeline(products=sample_search_results)
+
+    response = pipeline.process("Имате ли таблетки?").response
+
+    assert "Пробофен 200 мг" in response  # marked true
+    assert "Примерол 500 мг" not in response  # flag missing
+    assert "Рецептол 875 мг" not in response  # marked false
+
+
 def test_model_text_with_doses_or_prescription_medicines_is_dropped(make_pipeline, sample_search_results):
     """Review item 9: only the prompt kept the model from giving doses or naming prescription medicines."""
     model_output = json.dumps(

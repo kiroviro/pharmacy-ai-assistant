@@ -545,17 +545,15 @@ class TestOTCFilteringEdgeCases:
     """Edge case tests for OTC product filtering."""
 
     def test_filter_with_dict_products(self, safety_layer):
-        """Should handle products as dictionaries with .get() method."""
-        # Note: filter_otc_only uses hasattr(p, 'is_otc') which works for objects,
-        # not dictionaries. This test documents that dict products are not filtered.
+        """Products given as dictionaries are filtered like objects; a missing flag excludes the product."""
         products = [
             {"name": "Paracetamol", "is_otc": True},
             {"name": "Antibiotics", "is_otc": False},
             {"name": "Ibuprofen", "is_otc": True},
+            {"name": "Unmarked"},
         ]
         filtered = safety_layer.filter_otc_only(products)
-        # Dict products don't have .is_otc attribute, so all pass through
-        assert len(filtered) == 3, "Dict products are not filtered (design limitation)"
+        assert [p["name"] for p in filtered] == ["Paracetamol", "Ibuprofen"]
 
     def test_filter_with_missing_is_otc_field(self, safety_layer):
         """Should handle products missing is_otc field."""
