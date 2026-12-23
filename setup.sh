@@ -116,14 +116,15 @@ echo -e "  ${GREEN}Directories created${NC}"
 # Step 5: Initialize product store (if data exists)
 echo ""
 echo -e "${YELLOW}Step 5: Checking product data...${NC}"
-if [ -f "data/products.csv" ]; then
-    echo -e "  Found data/products.csv"
+PRODUCT_CSV="${VIAPHARMA_PRODUCT_CSV_PATH:-data/products_processed.csv}"
+if [ -f "$PRODUCT_CSV" ]; then
+    echo -e "  Found $PRODUCT_CSV"
     echo -e "  ${YELLOW}Initializing product store...${NC}"
-    python3 -c "from src.product_store import get_product_store; ps = get_product_store(); print(f'  Loaded {ps.product_count()} products')" 2>/dev/null || echo -e "  ${YELLOW}Note: Run product reload separately if needed${NC}"
+    python3 -m src.product_store || echo -e "  ${YELLOW}Note: Run product reload separately if needed${NC}"
 else
-    echo -e "  ${YELLOW}No product data found at data/products.csv${NC}"
-    echo -e "  Place your product CSV there and run:"
-    echo -e "  python -c \"from src.product_store import get_product_store; ps = get_product_store(); ps.reload_products()\""
+    echo -e "  ${YELLOW}No product catalogue at $PRODUCT_CSV (it is not shipped with the repository)${NC}"
+    echo -e "  Set VIAPHARMA_PRODUCT_CSV_PATH to your CSV (format: data/README.md) and run:"
+    echo -e "  python -m src.product_store --reload"
 fi
 
 # Step 6: Run quick tests
