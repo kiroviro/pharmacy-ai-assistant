@@ -7,11 +7,22 @@ that the entire system works end-to-end.
 CRITICAL: Run these tests before every deployment to catch regressions.
 """
 
+from pathlib import Path
+
 import pytest
 
+from src.config import get_settings
 from src.pipeline.orchestrator import Pipeline
 
+_settings = get_settings()
+requires_model_and_products = pytest.mark.skipif(
+    not (Path(_settings.medgemma_model_path).is_dir() and Path(_settings.product_csv_path).is_file()),
+    reason="end-to-end run: needs the MedGemma weights and the product catalogue on disk",
+)
 
+
+@pytest.mark.slow
+@requires_model_and_products
 class TestE2ERegressions:
     """End-to-end regression tests that would have caught the text validation bug."""
 
@@ -131,6 +142,8 @@ class TestE2ERegressions:
         assert "  " not in response or response.count("  ") < 5, "Excessive double spaces"
 
 
+@pytest.mark.slow
+@requires_model_and_products
 class TestE2EPerformance:
     """Performance regression tests."""
 

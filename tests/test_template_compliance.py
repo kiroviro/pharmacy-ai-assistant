@@ -2,13 +2,7 @@
 Test that active ingredients section is always shown when products exist.
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent))
-
 from src.common.models import Product
-from src.pipeline.orchestrator import Pipeline
 from src.unified_processor import (
     ExtractionResult,
     IntentResult,
@@ -18,9 +12,9 @@ from src.unified_processor import (
 )
 
 
-def test_ingredients_section_always_shown():
+def test_ingredients_section_always_shown(make_pipeline):
     """Test that active ingredients section appears even when extraction fails."""
-    pipeline = Pipeline()
+    pipeline = make_pipeline()
 
     mock_products = [
         Product(
